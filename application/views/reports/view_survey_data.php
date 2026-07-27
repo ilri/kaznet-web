@@ -805,7 +805,7 @@
 									tableBody += submitedData[k]['respondent'];
 								}
 						tableBody += `</td>`;
-						if(survey_id == 3 || survey_id == 4 || survey_id == 6 || survey_id == 8 || survey_id == 10 || survey_id == 12 || survey_id == 13 || survey_id == 14){
+						if(survey_id == 3 || survey_id == 4 || survey_id == 6 || survey_id == 8 || survey_id == 10 || survey_id == 12 || survey_id == 13 || survey_id == 14 || survey_id == 15){
 							tableBody += `<td>`;
 							if(submitedData[k]['hhid']){
 								tableBody += submitedData[k]['hhid'];
@@ -1374,7 +1374,7 @@
 									tableBody += submitedData[k]['respondent'];
 								}
 						tableBody += `</td>`;
-						if(survey_id == 3 || survey_id == 4 || survey_id == 6 || survey_id == 8 || survey_id == 10 || survey_id == 12 || survey_id == 13 || survey_id == 14){
+						if(survey_id == 3 || survey_id == 4 || survey_id == 6 || survey_id == 8 || survey_id == 10 || survey_id == 12 || survey_id == 13 || survey_id == 14 || survey_id == 15){
 							tableBody += `<td>`;
 							if(submitedData[k]['hhid']){
 											tableBody += submitedData[k]['hhid'];
@@ -1960,7 +1960,7 @@
 									tableBody += submitedData[k]['respondent'];
 								}
 						tableBody += `</td>`;
-						if(survey_id == 3 || survey_id == 4 || survey_id == 6 || survey_id == 8 || survey_id == 10 || survey_id == 12 || survey_id == 13 || survey_id == 14){
+						if(survey_id == 3 || survey_id == 4 || survey_id == 6 || survey_id == 8 || survey_id == 10 || survey_id == 12 || survey_id == 13 || survey_id == 14 || survey_id == 15){
 							tableBody += `<td>`;
 							if(submitedData[k]['hhid']){
 											tableBody += submitedData[k]['hhid'];
