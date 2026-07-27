@@ -1068,7 +1068,10 @@ class Dashboard extends CI_Controller {
 			$result['fielddata_ethiopia_tfc_users'] = $this->Dashboard_model->f_u_ethiopia_tfc_data($data);
 			$result['fielddata_kenya_hh_users'] = $this->Dashboard_model->f_u_kenya_hh_data($data);
 			$result['fielddata_kenya_tfc_users'] = $this->Dashboard_model->f_u_kenya_tfc_data($data);
-			
+			$result['fielddata_nigeria_market_users'] = $this->Dashboard_model->f_m_nigeria_market_data($data);
+			$result['fielddata_nigeria_hh_users'] = $this->Dashboard_model->f_u_nigeria_hh_data($data);
+			$result['fielddata_nigeria_tfc_users'] = $this->Dashboard_model->f_u_nigeria_tfc_data($data);
+
 		}
 		$result['status'] = 1;
 		echo json_encode($result);

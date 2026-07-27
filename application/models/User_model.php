@@ -51,6 +51,17 @@ class User_model extends CI_Model {
 		$this->db->where('role_id !=', 1)->where('status', 1);
 		return $role_list = $this->db->get('tbl_role')->result_array();
 	}
+	public function all_countries(){
+		$this->db->select('country_id, name');
+		$this->db->where('status', 1);
+		$this->db->order_by('name', 'ASC');
+		return $country_list = $this->db->get('lkp_country')->result_array();
+	}
+	public function get_country($country_id){
+		$this->db->select('country_id, name');
+		$this->db->where('country_id', $country_id);
+		return $this->db->get('lkp_country')->row_array();
+	}
 	public function all_roles_api($data){
 		// $default_roles = array(1, 2);
 
@@ -84,6 +95,7 @@ class User_model extends CI_Model {
 	public function insert_user(){
 		date_default_timezone_set("UTC");
 		$user_role = $_POST['user_role'];
+		$country_id = $_POST['country_id'];
 		// $mobile_number = $_POST['mobile_number'];
 		$mobile_code = $_POST['mobile_code'];
 		$mobile_number = $mobile_code.$_POST['mobile_number'];
@@ -105,6 +117,7 @@ class User_model extends CI_Model {
 			'salt' => $nsalt,
 			'first_name' => $first_name,
 			'last_name' => $last_name,
+			'country_id' => $country_id,
 			'mobile_number' => $mobile_number,
 			'role_id' => $user_role,
 			'added_by' => $this->session->userdata('login_id'),

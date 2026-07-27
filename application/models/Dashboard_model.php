@@ -4506,14 +4506,14 @@ class Dashboard_model extends CI_Model {
                                     $sheep_count =$sheep_count + $temp;
                                 } 
                                 break;
-                            case '5':
-                                // None
-                                if($loop_value != NULL){
-                                    $temp=0;
-                                    $temp=$loop_value;
-                                    $none_count = $none_count + $temp;
-                                } 
-                                break;
+                            // case '5':
+                            //     // None
+                            //     if($loop_value != NULL){
+                            //         $temp=0;
+                            //         $temp=$loop_value;
+                            //         $none_count = $none_count + $temp;
+                            //     } 
+                            //     break;
                             default:
                                 # code...
                                 break;
@@ -4911,13 +4911,13 @@ class Dashboard_model extends CI_Model {
                                 $sheep_count =$sheep_count + $temp;
                             } 
                             break;
-                        case '5':
-                            // None
-                            if($loop_value != NULL){
-                                $temp=$loop_value;
-                                $none_count = $none_count + $temp;
-                            } 
-                            break;
+                        // case '5':
+                        //     // None
+                        //     if($loop_value != NULL){
+                        //         $temp=$loop_value;
+                        //         $none_count = $none_count + $temp;
+                        //     } 
+                        //     break;
                         default:
                             # code...
                             break;
@@ -5156,12 +5156,12 @@ class Dashboard_model extends CI_Model {
                                 $sheep_count ++;
                             } 
                             break;
-                        case '5':
-                            // None
-                            if($loop_value != NULL && $loop_value == $form_filed_value){
-                                $none_count ++;
-                            } 
-                            break;
+                        // case '5':
+                        //     // None
+                        //     if($loop_value != NULL && $loop_value == $form_filed_value){
+                        //         $none_count ++;
+                        //     } 
+                        //     break;
                         default:
                             # code...
                             break;
@@ -11314,340 +11314,103 @@ class Dashboard_model extends CI_Model {
             }
     }
     
+    /**
+     * Builds the "submissions per location" chart series shared by the field-data
+     * dashboard widgets. The public wrappers below differ only in country, task
+     * category, and which lookup table supplies the chart slices.
+     *
+     * @param array  $data        Optional market_id/uai_id, user_id and start_date/end_date filters.
+     * @param int    $country_id  Country to report on.
+     * @param string $category    dissemination_role_report.category to count.
+     * @param string $filter_key  Location key on the report rows and in $data.
+     * @param string $lookup_table Lookup table supplying the chart slices.
+     * @param string $lookup_id   Primary key of the lookup table.
+     * @param string $lookup_name Lookup column holding the slice label.
+     * @return array List of array('name' => label, 'y' => submission count).
+     */
+    private function f_field_data_by_location($data, $country_id, $category, $filter_key, $lookup_table, $lookup_id, $lookup_name){
+		$chart_data = array();
+
+        // Get Survey submited Data
+        $this->db->select('s11.*');
+        $this->db->from('dissemination_role_report as s11');
+
+        if(!empty($data[$filter_key])) {
+            $this->db->where('s11.'.$filter_key, $data[$filter_key]);
+        }
+        if(!empty($data['user_id'])) {
+            $this->db->where('s11.user_id', $data['user_id']);
+        }
+        if(!empty($data['start_date']) && !empty($data['end_date'])){
+            $this->db->where('DATE(s11.datetime) >=', $data['start_date']);
+            $this->db->where('DATE(s11.datetime) <=', $data['end_date']);
+        }
+        $this->db->where('s11.category', $category);
+        $this->db->where('s11.country_id', $country_id);
+        $this->db->where('s11.status', 1);
+
+        $submited_data = $this->db->order_by('s11.id', 'DESC')->get()->result_array();
+
+        // Chart slices come from the lookup table, so it has to be scoped to the
+        // same country or every other country's locations show up with y = 0.
+        $this->db->select('*');
+        $this->db->from($lookup_table);
+        $this->db->where('status', 1);
+        $this->db->where('country_id', $country_id);
+        if(!empty($data[$filter_key])) {
+            $this->db->where($lookup_id, $data[$filter_key]);
+        }
+        $formfield_options = $this->db->get()->result_array();
+
+        foreach ($formfield_options as $option) {
+            $totalUpload = 0;
+            foreach ($submited_data as $value) {
+                if($value[$filter_key] == $option[$lookup_id] && $value['user_id'] != NULL)
+                {
+                    $totalUpload++ ;
+                }
+            }
+            array_push($chart_data, array(
+                'name' => $option[$lookup_name],
+                'y' => $totalUpload
+            ));
+		}
+		return $chart_data;
+	}
+
     public function f_m_ethiopia_market_data($data){
-		$f_m_ethiopia_market_data = array();
-        
-        // Get Survey submited Data
-        $this->db->select('s11.*');
-        $this->db->from('dissemination_role_report as s11');
-        // $this->db->join('tbl_users AS tu', 'tu.user_id = s11.user_id');
-        
-        if(!empty($data['market_id'])) {
-            $this->db->where('s11.market_id', $data['market_id']);
-        }
-        if(!empty($data['user_id'])) {
-            $this->db->where('s11.user_id', $data['user_id']);
-        }
-        if(!empty($data['start_date']) && !empty($data['end_date'])){
-            $this->db->where('DATE(s11.datetime) >=', $data['start_date']);
-            $this->db->where('DATE(s11.datetime) <=', $data['end_date']);
-        }
-        $this->db->where('s11.category', "Market Task");
-        $this->db->where('s11.country_id', 1);  //ethiopia country filter        
-        $this->db->where('s11.status', 1);             
-        
-        $submited_data = $this->db->order_by('s11.id', 'DESC')->get()->result_array();
-        // $totalUpload = $this->db->order_by('rp.id', 'DESC')->get()->num_rows();
-        // print_r($this->db->last_query());
-        // exit();
-        $this->db->select('*');
-        $this->db->from('lkp_market_map');
-        $this->db->where('status', 1);
-        if(!empty($data['market_id'])) {
-            $this->db->where('market_map_id', $data['market_id']);
-        }
-        $formfield_options = $this->db->get()->result_array();
-        foreach ($formfield_options as $option) {
-			$form_filed_id = $option['market_map_id'];
-            $form_filed_name = $option['name'];			
-			
-            $totalUpload = 0;	
-				foreach ($submited_data as $value) {
-                    $temp=0;
-                    if($value['market_id'] == $form_filed_id)
-                    {
-                        if($value['user_id'] != NULL)
-                        {
-                            $totalUpload++ ;
-                        }
-                    }                   				
-				}
-				array_push($f_m_ethiopia_market_data, array(
-						'name' => $form_filed_name,
-						'y' => $totalUpload
-					));
-		}
-		return $f_m_ethiopia_market_data;
-	}
+        return $this->f_field_data_by_location($data, 1, "Market Task", 'market_id', 'lkp_market_map', 'market_map_id', 'name');
+    }
+
     public function f_m_kenya_market_data($data){
-		$f_m_kenya_market_data = array();
-        
-        // Get Survey submited Data
-        $this->db->select('s11.*');
-        $this->db->from('dissemination_role_report as s11');
-        // $this->db->join('tbl_users AS tu', 'tu.user_id = s11.user_id');
-        
-        if(!empty($data['market_id'])) {
-            $this->db->where('s11.market_id', $data['market_id']);
-        }
-        if(!empty($data['user_id'])) {
-            $this->db->where('s11.user_id', $data['user_id']);
-        }
-        if(!empty($data['start_date']) && !empty($data['end_date'])){
-            $this->db->where('DATE(s11.datetime) >=', $data['start_date']);
-            $this->db->where('DATE(s11.datetime) <=', $data['end_date']);
-        }
-        $this->db->where('s11.category', "Market Task");
-        $this->db->where('s11.country_id', 2);  //kenya country filter        
-        $this->db->where('s11.status', 1);             
-        
-        $submited_data = $this->db->order_by('s11.id', 'DESC')->get()->result_array();
-        // $totalUpload = $this->db->order_by('rp.id', 'DESC')->get()->num_rows();
-        // print_r($this->db->last_query());
-        // exit();
-        $this->db->select('*');
-        $this->db->from('lkp_market_map');
-        $this->db->where('status', 1);
-        if(!empty($data['market_id'])) {
-            $this->db->where('market_map_id', $data['market_id']);
-        }
-        $formfield_options = $this->db->get()->result_array();
-        foreach ($formfield_options as $option) {
-			$form_filed_id = $option['market_map_id'];
-            $form_filed_name = $option['name'];			
-			
-            $totalUpload = 0;	
-				foreach ($submited_data as $value) {
-                    $temp=0;
-                    if($value['market_id'] == $form_filed_id)
-                    {
-                        if($value['user_id'] != NULL)
-                        {
-                            $totalUpload++ ;
-                        }
-                    }                   				
-				}
-				array_push($f_m_kenya_market_data, array(
-						'name' => $form_filed_name,
-						'y' => $totalUpload
-					));
-		}
-		return $f_m_kenya_market_data;
-	}
-    
+        return $this->f_field_data_by_location($data, 2, "Market Task", 'market_id', 'lkp_market_map', 'market_map_id', 'name');
+    }
+
     public function f_u_ethiopia_hh_data($data){
-		$f_u_ethiopia_hh_data = array();
-        
-        // Get Survey submited Data
-        $this->db->select('s11.*');
-        $this->db->from('dissemination_role_report as s11');
-        // $this->db->join('tbl_users AS tu', 'tu.user_id = s11.user_id');
-        
-    
-        if(!empty($data['uai_id'])) {
-            $this->db->where('s11.uai_id', $data['uai_id']);
-        }
-        if(!empty($data['user_id'])) {
-            $this->db->where('s11.user_id', $data['user_id']);
-        }
-        $this->db->where('s11.category', "Household Task");
-        if(!empty($data['start_date']) && !empty($data['end_date'])){
-            $this->db->where('DATE(s11.datetime) >=', $data['start_date']);
-            $this->db->where('DATE(s11.datetime) <=', $data['end_date']);
-        }
-        $this->db->where('s11.country_id', 1);  //ethiopia country filter        
-        $this->db->where('s11.status', 1);             
-        
-        $submited_data = $this->db->order_by('s11.id', 'DESC')->get()->result_array();
-        // $totalUpload = $this->db->order_by('rp.id', 'DESC')->get()->num_rows();
-        // print_r($this->db->last_query());
-        // exit();
-        $this->db->select('*');
-        $this->db->from('lkp_uai');
-        $this->db->where('status', 1);
-        if(!empty($data['uai_id'])) {
-            $this->db->where('uai_id', $data['uai_id']);
-        }
-        $formfield_options = $this->db->get()->result_array();
-        foreach ($formfield_options as $option) {
-			$form_filed_id = $option['uai_id'];
-            $form_filed_name = $option['uai'];			
-			
-            $totalUpload = 0;	
-				foreach ($submited_data as $value) {
-                    $temp=0;
-                    if($value['uai_id'] == $form_filed_id)
-                    {
-                        if($value['user_id'] != NULL)
-                        {
-                            $totalUpload++ ;
-                        }
-                    }                   				
-				}
-				array_push($f_u_ethiopia_hh_data, array(
-						'name' => $form_filed_name,
-						'y' => $totalUpload
-					));
-		}
-		return $f_u_ethiopia_hh_data;
-	}
+        return $this->f_field_data_by_location($data, 1, "Household Task", 'uai_id', 'lkp_uai', 'uai_id', 'uai');
+    }
+
     public function f_u_ethiopia_tfc_data($data){
-		$f_u_ethiopia_tfc_data = array();
-        
-        // Get Survey submited Data
-        $this->db->select('s11.*');
-        $this->db->from('dissemination_role_report as s11');
-        // $this->db->join('tbl_users AS tu', 'tu.user_id = s11.user_id');
-        
-    
-        if(!empty($data['uai_id'])) {
-            $this->db->where('s11.uai_id', $data['uai_id']);
-        }
-        if(!empty($data['user_id'])) {
-            $this->db->where('s11.user_id', $data['user_id']);
-        }
-        
-        if(!empty($data['start_date']) && !empty($data['end_date'])){
-            $this->db->where('DATE(s11.datetime) >=', $data['start_date']);
-            $this->db->where('DATE(s11.datetime) <=', $data['end_date']);
-        }
-        $this->db->where('s11.category', "Rangeland Task");
-        $this->db->where('s11.country_id', 1);  //ethiopia country filter        
-        $this->db->where('s11.status', 1);             
-        
-        $submited_data = $this->db->order_by('s11.id', 'DESC')->get()->result_array();
-        // $totalUpload = $this->db->order_by('rp.id', 'DESC')->get()->num_rows();
-        // print_r($this->db->last_query());
-        // exit();
-        $this->db->select('*');
-        $this->db->from('lkp_uai');
-        $this->db->where('status', 1);
-        if(!empty($data['uai_id'])) {
-            $this->db->where('uai_id', $data['uai_id']);
-        }
-        $formfield_options = $this->db->get()->result_array();
-        foreach ($formfield_options as $option) {
-			$form_filed_id = $option['uai_id'];
-            $form_filed_name = $option['uai'];			
-			
-            $totalUpload = 0;	
-				foreach ($submited_data as $value) {
-                    $temp=0;
-                    if($value['uai_id'] == $form_filed_id)
-                    {
-                        if($value['user_id'] != NULL)
-                        {
-                            $totalUpload++ ;
-                        }
-                    }                   				
-				}
-				array_push($f_u_ethiopia_tfc_data, array(
-						'name' => $form_filed_name,
-						'y' => $totalUpload
-					));
-		}
-		return $f_u_ethiopia_tfc_data;
-	}
+        return $this->f_field_data_by_location($data, 1, "Rangeland Task", 'uai_id', 'lkp_uai', 'uai_id', 'uai');
+    }
+
     public function f_u_kenya_hh_data($data){
-		$f_u_kenya_hh_data = array();
-        
-        // Get Survey submited Data
-        $this->db->select('s11.*');
-        $this->db->from('dissemination_role_report as s11');
-        // $this->db->join('tbl_users AS tu', 'tu.user_id = s11.user_id');
-        
-        if(!empty($data['uai_id'])) {
-            $this->db->where('s11.uai_id', $data['uai_id']);
-        }
-        if(!empty($data['user_id'])) {
-            $this->db->where('s11.user_id', $data['user_id']);
-        }
-        
-        if(!empty($data['start_date']) && !empty($data['end_date'])){
-            $this->db->where('DATE(s11.datetime) >=', $data['start_date']);
-            $this->db->where('DATE(s11.datetime) <=', $data['end_date']);
-        }
-        $this->db->where('s11.category', "Household Task");
-        $this->db->where('s11.country_id', 2);  //kenya country filter        
-        $this->db->where('s11.status', 1);             
-        
-        $submited_data = $this->db->order_by('s11.id', 'DESC')->get()->result_array();
-        // $totalUpload = $this->db->order_by('rp.id', 'DESC')->get()->num_rows();
-        // print_r($this->db->last_query());
-        // exit();
-        $this->db->select('*');
-        $this->db->from('lkp_uai');
-        $this->db->where('status', 1);
-        if(!empty($data['uai_id'])) {
-            $this->db->where('uai_id', $data['uai_id']);
-        }
-        $formfield_options = $this->db->get()->result_array();
-        foreach ($formfield_options as $option) {
-			$form_filed_id = $option['uai_id'];
-            $form_filed_name = $option['uai'];			
-			
-            $totalUpload = 0;	
-				foreach ($submited_data as $value) {
-                    $temp=0;
-                    if($value['uai_id'] == $form_filed_id)
-                    {
-                        if($value['user_id'] != NULL)
-                        {
-                            $totalUpload++ ;
-                        }
-                    }                   				
-				}
-				array_push($f_u_kenya_hh_data, array(
-						'name' => $form_filed_name,
-						'y' => $totalUpload
-					));
-		}
-		return $f_u_kenya_hh_data;
-	}
+        return $this->f_field_data_by_location($data, 2, "Household Task", 'uai_id', 'lkp_uai', 'uai_id', 'uai');
+    }
+
     public function f_u_kenya_tfc_data($data){
-		$f_u_kenya_tfc_data = array();
-        
-        // Get Survey submited Data
-        $this->db->select('s11.*');
-        $this->db->from('dissemination_role_report as s11');
-        // $this->db->join('tbl_users AS tu', 'tu.user_id = s11.user_id');
-        
-        if(!empty($data['uai_id'])) {
-            $this->db->where('s11.uai_id', $data['uai_id']);
-        }
-        if(!empty($data['user_id'])) {
-            $this->db->where('s11.user_id', $data['user_id']);
-        }
-        
-        if(!empty($data['start_date']) && !empty($data['end_date'])){
-            $this->db->where('DATE(s11.datetime) >=', $data['start_date']);
-            $this->db->where('DATE(s11.datetime) <=', $data['end_date']);
-        }
-        $this->db->where('s11.category', "Rangeland Task");
-        $this->db->where('s11.country_id', 2);  //kenya country filter        
-        $this->db->where('s11.status', 1);             
-        
-        $submited_data = $this->db->order_by('s11.id', 'DESC')->get()->result_array();
-        // $totalUpload = $this->db->order_by('rp.id', 'DESC')->get()->num_rows();
-        // print_r($this->db->last_query());
-        // exit();
-        $this->db->select('*');
-        $this->db->from('lkp_uai');
-        $this->db->where('status', 1);
-        if(!empty($data['uai_id'])) {
-            $this->db->where('uai_id', $data['uai_id']);
-        }
-        $formfield_options = $this->db->get()->result_array();
-        foreach ($formfield_options as $option) {
-			$form_filed_id = $option['uai_id'];
-            $form_filed_name = $option['uai'];			
-			
-            $totalUpload = 0;	
-				foreach ($submited_data as $value) {
-                    $temp=0;
-                    if($value['uai_id'] == $form_filed_id)
-                    {
-                        if($value['user_id'] != NULL)
-                        {
-                            $totalUpload++ ;
-                        }
-                    }                   				
-				}
-				array_push($f_u_kenya_tfc_data, array(
-						'name' => $form_filed_name,
-						'y' => $totalUpload
-					));
-		}
-		return $f_u_kenya_tfc_data;
-	}
+        return $this->f_field_data_by_location($data, 2, "Rangeland Task", 'uai_id', 'lkp_uai', 'uai_id', 'uai');
+    }
+
+    public function f_m_nigeria_market_data($data){
+        return $this->f_field_data_by_location($data, 3, "Market Task", 'market_id', 'lkp_market_map', 'market_map_id', 'name');
+    }
+
+    public function f_u_nigeria_hh_data($data){
+        return $this->f_field_data_by_location($data, 3, "Household Task", 'uai_id', 'lkp_uai', 'uai_id', 'uai');
+    }
+
+    public function f_u_nigeria_tfc_data($data){
+        return $this->f_field_data_by_location($data, 3, "Rangeland Task", 'uai_id', 'lkp_uai', 'uai_id', 'uai');
+    }
 }

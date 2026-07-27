@@ -769,6 +769,33 @@
                                             </div>
                                         </div>
                                     </div>
+
+                                    <h4>Nigeria </h4></br>
+                                    <div class="col-sm-12 col-md-12 col-lg-12">
+                                        <div class="card border-0 card-shadow">
+                                            <div class="card-body">
+                                                <h4 class="chart-title">Household</h4>
+                                                <div class="map_height" id="number_of_nigeria_hh_users" style="width:100%;height: 300px;"> </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-12 col-lg-12">
+                                        <div class="card border-0 card-shadow">
+                                            <div class="card-body">
+                                                <h4 class="chart-title">Markets</h4>
+                                                <div class="map_height" id="number_of_nigeria_market_users" style="width:100%;height: 300px;"> </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-12 col-md-12 col-lg-12">
+                                        <div class="card border-0 card-shadow">
+                                            <div class="card-body">
+                                                <h4 class="chart-title">Rangeland</h4>
+                                                <div class="map_height" id="number_of_nigeria_tfc_users" style="width:100%;height: 300px;"> </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                                 
                             </div>
@@ -782,7 +809,11 @@
                         monthsimple_barchart('number_of_ethiopia_tfc_users', response.fielddata_ethiopia_tfc_users, 'Rangeland wise No.of Dissemination users');
                         monthsimple_barchart('number_of_kenya_hh_users', response.fielddata_kenya_hh_users, 'Household wise No.of Dissemination users');
                         monthsimple_barchart('number_of_kenya_tfc_users', response.fielddata_kenya_tfc_users, 'Rangeland wise No.of Dissemination users');
-                        
+
+                        monthsimple_barchart('number_of_nigeria_market_users', response.fielddata_nigeria_market_users, 'Market wise No.of Dissemination users');
+                        monthsimple_barchart('number_of_nigeria_hh_users', response.fielddata_nigeria_hh_users, 'Household wise No.of Dissemination users');
+                        monthsimple_barchart('number_of_nigeria_tfc_users', response.fielddata_nigeria_tfc_users, 'Rangeland wise No.of Dissemination users');
+
                     }
                     $('#overlay').fadeOut();
 					$('#loader').fadeOut();

@@ -333,6 +333,16 @@ class Survey extends CI_Controller {
 		
 		$result = array();
 
+		//Logged in user locations
+		if($this->session->userdata('role') == 6 || $this->session->userdata('role') == 8) {
+			$user_loc = $this->db->select('GROUP_CONCAT(country_id) as countryids')->where('user_id', $this->session->userdata('login_id'))->where('status', 1)->get('
+				tbl_user_unit_location')->row_array();
+		} else {
+			$user_loc = $this->db->select('GROUP_CONCAT(country_id) as countryids')->where('status', 1)->get('lkp_country')->row_array();
+		}
+		$user_loc_array = explode(",", $user_loc['countryids']);
+	
+
 		$task_type = $this->uri->segment(3);
 		$result['task_type'] = ($task_type && strlen($task_type) > 0) ? urldecode($task_type) : null;
 
@@ -340,11 +350,27 @@ class Survey extends CI_Controller {
 		$result['task'] = ($task && strlen($task) > 0) ? $task : null;
 		
 		// Get all tasks types
-		$tasks_types = $this->db->distinct()->select('type')->where('status', 1)->get('form')->result_array();
+		$this->db->distinct()->select('type')->where('status', 1);
+
+		// Filter forms whose country_id (comma-separated) matches any of the user's countries
+		$user_loc_array = array_filter($user_loc_array, 'strlen');
+		if (!empty($user_loc_array)) {
+			$this->db->group_start();
+			foreach ($user_loc_array as $cid) {
+				$this->db->or_where('FIND_IN_SET(' . (int)$cid . ', country_id) >', 0);
+			}
+			$this->db->group_end();
+		}
+
+		$tasks_types = $this->db->get('form')->result_array();
 		$result['tasks_types'] = $tasks_types;
 
-		// Get all countries
-		$countries = $this->db->where('status', 1)->get('lkp_country')->result_array();
+		// Get all countries (restricted to the user's assigned countries)
+		$this->db->where('status', 1);
+		if (!empty($user_loc_array)) {
+			$this->db->where_in('country_id', $user_loc_array);
+		}
+		$countries = $this->db->get('lkp_country')->result_array();
 		$result['countries'] = $countries;
 
 		// var_dump($result); die();

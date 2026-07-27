@@ -24,6 +24,19 @@
 		/* background-color: rgb(111, 27, 40); */
 		color:#fff;
 	}
+	/* Phone-number field layout inside the edit modal — mirrors the pattern
+	   used on create.php so the two forms look identical. The dropdown is
+	   absolutely positioned inside the .col-md-6 (Bootstrap columns are
+	   position:relative by default) and the input's left padding leaves
+	   room for the dropdown to overlap. */
+	#UserEditModal .mobile_code{
+		position: absolute;
+		top: 40px;
+		left: 22px;
+	}
+	#UserEditModal .mobile_count{
+		padding-left: 80px;
+	}
 </style>
 
 <!-- user personal edit modal -->
@@ -50,7 +63,14 @@
             </div>
             <div class="col-md-6 form-group">
               <label>Phone Number</label> <span class="text-danger">*</span>
-              <input type="text" name="mobile_number" class="form-control" placeholder="Enter Phone number">
+              <span class="mobile_code">
+                <select name="mobile_code">
+                  <option value="+251">+251</option>
+                  <option value="+254">+254</option>
+                  <option value="+234">+234</option>
+                </select>
+              </span>
+              <input type="text" name="mobile_number" class="form-control mobile_count" placeholder="Enter number">
               <span id="phone_error" class="error"></span>
             </div>
             <div class="col-md-6 form-group">
@@ -477,7 +497,22 @@ $('body').on('click', '.edit', function(event){
       $('#EditUserForm').find('button').prop('disabled', false);
       $('[name="fname"]').val(response.user_details.first_name);
       $('[name="lname"]').val(response.user_details.last_name);
-      $('[name="mobile_number"]').val(response.user_details.mobile_number);
+      // mobile_number is stored as a single string with the country code
+      // prefix (e.g. "+254712345678"). Split it back into the dropdown +
+      // digits input so the form matches the create-user layout.
+      var full_mobile = response.user_details.mobile_number || '';
+      var supported_codes = ['+234', '+251', '+254'];
+      var mobile_code = '+254';
+      var mobile_digits = full_mobile;
+      for (var i = 0; i < supported_codes.length; i++) {
+        if (full_mobile.indexOf(supported_codes[i]) === 0) {
+          mobile_code = supported_codes[i];
+          mobile_digits = full_mobile.substring(supported_codes[i].length);
+          break;
+        }
+      }
+      $('#EditUserForm [name="mobile_code"]').val(mobile_code);
+      $('#EditUserForm [name="mobile_number"]').val(mobile_digits);
       $('[name="email"]').val(response.user_details.email_id);
       $('[name="username"]').val(response.user_details.username);
     }
@@ -490,7 +525,8 @@ $('body').on('submit', '#EditUserForm', function(event) {
   $('.error').empty();
   var fname = $('[name="fname"]').val();
   var lname = $('[name="lname"]').val();
-  var mobile_number = $('[name="mobile_number"]').val();
+  var mobile_code = $('#EditUserForm [name="mobile_code"]').val();
+  var mobile_number = $('#EditUserForm [name="mobile_number"]').val();
   var email = $('[name="email"]').val();
   var username = $('[name="username"]').val();
   var user_id = $(this).data('user_id');
@@ -505,6 +541,17 @@ $('body').on('submit', '#EditUserForm', function(event) {
     var elem = $(this);
     elem.val($.trim(elem.val()));
   });
+
+  // Per-country phone-number rules — Nigeria numbers are 10 digits after
+  // the +234 prefix, Kenya/Ethiopia are 9. Keep this lookup in sync with
+  // the equivalent block in create.php.
+  var country_rules = {
+    '+234': { length: 10, label: 'Nigeria' },
+    '+251': { length: 9,  label: 'Ethiopia' },
+    '+254': { length: 9,  label: 'Kenya' }
+  };
+  var rule = country_rules[mobile_code] || { length: 9, label: 'selected country' };
+  var expected_length = rule.length;
 
   if($.trim(fname).length == 0){
     error = true;
@@ -523,23 +570,23 @@ $('body').on('submit', '#EditUserForm', function(event) {
   }else if($.trim(lname).length < 2){
     error = true;
     $('#lname_error').html('Minimum 2 characters required in last name');
-			
+
 		}else if (!textregex.test($.trim(lname))) {
 			error = true;
     $('#lname_error').html('Last name can contain only alphabets');
-			
+
 		}
   if($.trim(mobile_number).length == 0){
     error = true;
     $('#phone_error').html('Mobile Number is mandatory');
-  }else if($.trim(mobile_number).length != 13) {
+  }else if($.trim(mobile_number).length != expected_length) {
     error = true;
-			$('#phone_error').html('Please provide a valid Mobile Number.');
-			
-		}else if(!isValidMobileNumber(mobile_number)) {
+			$('#phone_error').html('Please provide a valid ' + expected_length + '-digit Mobile Number for ' + rule.label + '.');
+
+		}else if(!isValidMobileNumber(mobile_number, expected_length)) {
       error = true;
 			$('#phone_error').html('Please provide a valid Mobile Number.');
-			
+
 		}
 
   if($.trim(email).length == 0){
@@ -559,7 +606,9 @@ $('body').on('submit', '#EditUserForm', function(event) {
     ajaxData['user_id'] = user_id;
     ajaxData['fname'] = fname;
     ajaxData['lname'] = lname;
-    ajaxData['mobile_number'] = mobile_number;
+    // Recombine code + digits so the backend sees the same
+    // "+<code><digits>" string it stored originally.
+    ajaxData['mobile_number'] = mobile_code + mobile_number;
     ajaxData['email'] = email;
     ajaxData['username'] = username;
     $.ajax({
@@ -595,9 +644,9 @@ $('body').on('submit', '#EditUserForm', function(event) {
   }
 });
 
-function isValidMobileNumber(mobile) {
-        // var pattern = /^[0-9]{13,13}$/;
-		var pattern = /^[+]?[0-9]{12,12}$/;
+function isValidMobileNumber(mobile, expectedLength) {
+        expectedLength = expectedLength || 9;
+        var pattern = new RegExp('^[0-9]{' + expectedLength + ',' + expectedLength + '}$');
         return pattern.test(mobile);
     }
 function isValidEmailAddress(emailAddress) {
@@ -1141,10 +1190,11 @@ function deleteUser(elem){
 								if(!lkpDataMultiple[key]){
 									row.push(lkpData[key][elemnt[key]] || elemnt[key] || "N/A");									
 								}else{
-									var field_val_array = elemnt[key].split("&#44;");
+									// Multi-select answers are optional, so the stored value can be null.
+									var field_val_array = (elemnt[key] == null ? '' : String(elemnt[key])).split("&#44;");
 									for (let j = 0; j < field_val_array.length; j++) {
 										const f_loop_key = field_val_array[j];
-										Multiple_options += ''+lkpData[key][f_loop_key]+',';
+										if(f_loop_key !== ''){ Multiple_options += ''+(lkpData[key][f_loop_key] || f_loop_key)+','; }
 									}
 									row.push(Multiple_options|| lkpData[key][elemnt[key]] || elemnt[key] || "N/A");
 								}

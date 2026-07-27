@@ -391,7 +391,8 @@
                             </div>
                             <div class="col-sm-12 col-md-12 col-lg-12">
                                 <div class="d-flex justify-content-end">
-                                    <button type="submit" class="btn btn-submit text-white ml-2">Assign Task</button>
+                                    <?php $assignTaskDisabled = ($this->session->userdata('role') == 9); ?>
+                                    <button type="submit" class="btn btn-submit text-white ml-2 <?php echo $assignTaskDisabled ? 'no-enable' : ''; ?>" <?php echo $assignTaskDisabled ? 'disabled' : ''; ?>>Assign Task</button>
                                 </div>
                             </div>
                         </div>
@@ -463,12 +464,12 @@ $('body').on('change', '[name="task_type"]', function(event) {
                 text: 'Could not establish connection to server. Please refresh the page and try again.',
                 icon: 'error',
                 afterHidden: function () {
-                    $('#assignTaskForm').find('button[type="submit"]').prop('disabled', false);
+                    $('#assignTaskForm').find('button[type="submit"]:not(.no-enable)').prop('disabled', false);
                 }
             });
         },
         success: function(response) {
-            $('#assignTaskForm').find('button[type="submit"]').prop('disabled', false);
+            $('#assignTaskForm').find('button[type="submit"]:not(.no-enable)').prop('disabled', false);
 
             // If session error exists
             if(response.session_err == 1) {
@@ -612,7 +613,7 @@ function getLocation(uai, cluster, sub_loc) {
                 text: 'Could not establish connection to server. Please refresh the page and try again.',
                 icon: 'error',
                 afterHidden: function () {
-                    $('#assignTaskForm').find('button').prop('disabled', false);
+                    $('#assignTaskForm').find('button:not(.no-enable)').prop('disabled', false);
 
                     let HTML = `<option value="" selected="true">....Select....</option>`;
                     // Assign initial HTML
@@ -632,7 +633,7 @@ function getLocation(uai, cluster, sub_loc) {
             });
         },
         success: function(response) {
-            $('#assignTaskForm').find('button').prop('disabled', false);
+            $('#assignTaskForm').find('button:not(.no-enable)').prop('disabled', false);
 
             let HTML = `<option value="" selected="true">....Select....</option>`;
             // Assign initial HTML
@@ -735,7 +736,7 @@ function getContributer(location) {
                 text: 'Could not establish connection to server. Please refresh the page and try again.',
                 icon: 'error',
                 afterHidden: function () {
-                    $('#assignTaskForm').find('button').prop('disabled', false);
+                    $('#assignTaskForm').find('button:not(.no-enable)').prop('disabled', false);
                     market.empty();
                     respondent.empty();
                     ajaxData['respondents'] = [];
@@ -745,7 +746,7 @@ function getContributer(location) {
             });
         },
         success: function(response) {
-            $('#assignTaskForm').find('button').prop('disabled', false);
+            $('#assignTaskForm').find('button:not(.no-enable)').prop('disabled', false);
 
             // If session error exists
             if(response.session_err == 1) {
@@ -846,7 +847,7 @@ function getRespondents() {
                 text: 'Could not establish connection to server. Please refresh the page and try again.',
                 icon: 'error',
                 afterHidden: function () {
-                    $('#assignTaskForm').find('button').prop('disabled', false);
+                    $('#assignTaskForm').find('button:not(.no-enable)').prop('disabled', false);
                     market.empty();
                     respondent.empty();
                     ajaxData['respondents'] = [];
@@ -855,7 +856,7 @@ function getRespondents() {
             });
         },
         success: function(response) {
-            $('#assignTaskForm').find('button').prop('disabled', false);
+            $('#assignTaskForm').find('button:not(.no-enable)').prop('disabled', false);
 
             // If session error exists
             if(response.session_err == 1) {
@@ -996,10 +997,10 @@ $('body').on('submit', '#assignTaskForm', function(event) {
             if(csrfData.csrfName && $('input[name="' + csrfData.csrfName + '"]').length > 0) {
                 $('input[name="' + csrfData.csrfName + '"]').val(csrfData.csrfHash);
             }
-            $('#assignTaskForm').find('button').prop('disabled', false);
+            $('#assignTaskForm').find('button:not(.no-enable)').prop('disabled', false);
         },
         error: function() {
-          $('#assignTaskForm').find('button').prop('disabled', false);
+          $('#assignTaskForm').find('button:not(.no-enable)').prop('disabled', false);
           $.toast({
               heading: 'Network Error!',
               text: 'Could not establish connection to server. Please refresh the page and try again.',
@@ -1008,7 +1009,7 @@ $('body').on('submit', '#assignTaskForm', function(event) {
         },
         success: function(data) {
             var data = JSON.parse(data);
-            $('#assignTaskForm').find('button').prop('disabled', false);
+            $('#assignTaskForm').find('button:not(.no-enable)').prop('disabled', false);
 
             // If session error exists
             if(data.session_err == 1) {

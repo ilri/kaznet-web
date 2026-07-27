@@ -2579,10 +2579,11 @@
 								if(!lkpDataMultiple[key]){
 									row.push(lkpData[key][elemnt[key]] || elemnt[key] || "N/A");									
 								}else{
-									var field_val_array = elemnt[key].split("&#44;");
+									// Multi-select answers are optional, so the stored value can be null.
+									var field_val_array = (elemnt[key] == null ? '' : String(elemnt[key])).split("&#44;");
 									for (let j = 0; j < field_val_array.length; j++) {
 										const f_loop_key = field_val_array[j];
-										Multiple_options += ''+lkpData[key][f_loop_key]+',';
+										if(f_loop_key !== ''){ Multiple_options += ''+(lkpData[key][f_loop_key] || f_loop_key)+','; }
 									}
 									row.push(Multiple_options|| lkpData[key][elemnt[key]] || elemnt[key] || "N/A");
 								}

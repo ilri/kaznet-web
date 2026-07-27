@@ -61,6 +61,16 @@ class Sync extends CI_Controller {
 
 		ini_set('memory_limit', '-1');
 
+		//Logged in user locations
+		$getUserRole = $this->db->select('role_id')->where('user_id', $data['user_id'])->get('tbl_users')->row_array();
+		if($getUserRole['role_id'] == 6 || $getUserRole['role_id'] == 8) {
+			$user_loc = $this->db->select('GROUP_CONCAT(country_id) as countryids')->where('user_id', $data['user_id'])->where('status', 1)->get('
+				tbl_user_unit_location')->row_array();
+		} else {
+			$user_loc = $this->db->select('GROUP_CONCAT(country_id) as countryids')->where('status', 1)->get('lkp_country')->row_array();
+		}
+		$user_loc_array = explode(",", $user_loc['countryids']);
+
 		$tables = array(
 			'query' => 'id',
 			'form' => 'id',
@@ -86,17 +96,21 @@ class Sync extends CI_Controller {
 			'survey1_groupdata' => 'id',
 			'survey2' => 'id',
 			'survey3' => 'id',
+			'survey3_groupdata' => 'id',
 			'survey4' => 'id',
 			'survey5' => 'id',
 			'survey6' => 'id',
+			'survey6_groupdata' => 'id',
 			'survey7' => 'id',
 			'survey8' => 'id',
 			'survey9' => 'id',
 			'survey10' => 'id',
+			'survey10_groupdata' => 'id',
 			'survey11' => 'id',
 			'survey12' => 'id',
 			'survey13' => 'id',
 			'survey14' => 'id',
+			'survey15' => 'id',
 			'lkp_county' => 'county_id',
 			'lkp_africa_countries' => 'country_id',
 			'lkp_market' => 'market_id',
@@ -107,10 +121,6 @@ class Sync extends CI_Controller {
 			'lkp_issues_imapct_on_household' => 'id',
 			'ic_data_location' => 'id',
 			'ic_data_file' => 'id',
-			'survey1_groupdata' => 'id',
-			'survey3_groupdata' => 'id',
-			'survey10_groupdata' => 'id',
-			'survey6_groupdata' => 'id',
 			'lkp_uai' => 'uai_id',
 			'lkp_sub_location' => 'sub_loc_id',
 			'tbl_survey_assignee' => 'assignee_id',
@@ -174,12 +184,48 @@ class Sync extends CI_Controller {
 					$this->db->where('tuul.status', 1)->where('tuul.user_id', $data['user_id']);
 				} else if($table == 'ic_data_file' || $table == 'ic_data_location') {
 					$this->db->where('table.user_id', $data['user_id']);
-				} else if($table == 'survey1' || $table == 'survey2' || $table == 'survey3' || $table == 'survey4' || $table == 'survey5' || $table == 'survey6' || $table == 'survey7' || $table == 'survey8' || $table == 'survey9' || $table == 'survey10' || $table == 'survey11' || $table == 'survey12' || $table == 'survey13' || $table == 'survey14') {
+				} else if($table == 'survey1' || $table == 'survey2' || $table == 'survey3' || $table == 'survey4' || $table == 'survey5' || $table == 'survey6' || $table == 'survey7' || $table == 'survey8' || $table == 'survey9' || $table == 'survey10' || $table == 'survey11' || $table == 'survey12' || $table == 'survey13' || $table == 'survey14' || $table == 'survey15') {
 					$this->db->where('table.user_id', $data['user_id']);
 				} else if($table == 'survey1_groupdata' || $table == 'tbl_survey_assignee') {
 					$this->db->where('table.user_id', $data['user_id']);
 				} else if($table == 'forms') {
 					$this->db->where('table.status', 1);
+				} else if($table == 'form') {
+					$this->db->where('table.status', 1);
+
+					// Filter forms whose country_id (comma-separated) matches any of the user's countries
+					$user_countries = array_filter($user_loc_array, 'strlen');
+					if (!empty($user_countries)) {
+						$country_clauses = array();
+						foreach ($user_countries as $cid) {
+							$country_clauses[] = 'FIND_IN_SET(' . (int)$cid . ', `table`.`country_id`) > 0';
+						}
+						$this->db->where('(' . implode(' OR ', $country_clauses) . ')', NULL, FALSE);
+					}
+				} else if($table == 'form_field') {
+					$this->db->where('table.status', 1);
+
+					// Filter form_field whose country_id (comma-separated) matches any of the user's countries
+					$user_countries = array_filter($user_loc_array, 'strlen');
+					if (!empty($user_countries)) {
+						$country_clauses = array();
+						foreach ($user_countries as $cid) {
+							$country_clauses[] = 'FIND_IN_SET(' . (int)$cid . ', `table`.`country_id`) > 0';
+						}
+						$this->db->where('(' . implode(' OR ', $country_clauses) . ')', NULL, FALSE);
+					}
+				} else if($table == 'form_field_multiple') {
+					$this->db->where('table.status', 1);
+
+					// Filter form_field whose country_id (comma-separated) matches any of the user's countries
+					$user_countries = array_filter($user_loc_array, 'strlen');
+					if (!empty($user_countries)) {
+						$country_clauses = array();
+						foreach ($user_countries as $cid) {
+							$country_clauses[] = 'FIND_IN_SET(' . (int)$cid . ', `table`.`country_id`) > 0';
+						}
+						$this->db->where('(' . implode(' OR ', $country_clauses) . ')', NULL, FALSE);
+					}
 				} else if($table == 'tbl_f_survey_assignee') {
 					$this->db->where('table.user_id', $data['user_id']);
 					$this->db->where('table.status', 1);

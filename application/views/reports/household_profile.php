@@ -547,6 +547,7 @@
 				tableHead += `<th nowrap>Age (in Months)</th>`;
 				tableHead += `<th nowrap>Is child suffering from any disability?</th>`;
 				tableHead += `<th nowrap>Is child suffering from any chronic illness?</th>`;
+				tableHead += `<th nowrap>Crop Profile</th>`;
 				tableHead += `<th nowrap>What is the main source of labour for your livestock production?</th>`;
 				tableHead += `<th nowrap>What is the CLOSEST/COMMONLY used livestock market name?</th>`;
 				tableHead += `<th nowrap>What is the CLOSEST/COMMONLY used livestock market (in kilometers)?</th>`;
@@ -562,6 +563,10 @@
 				tableHead += `<th nowrap>Does any member of your household own a motorbike?</th>`;
 				tableHead += `<th nowrap>Does any member of your household own a vehicle?</th>`;
 				tableHead += `<th nowrap>Does any member of your household participate in any of the following social groups?</th>`;
+				tableHead += `<th nowrap>Does your household practice farming?</th>`;
+				tableHead += `<th nowrap>If yes, what crops do you cultivate?</th>`;
+				tableHead += `<th nowrap>If yes, what crops do you cultivate? Other specify</th>`;
+				tableHead += `<th nowrap>What is the size of land that your households cultivate?</th>`;
 				tableHead += `<th nowrap>Which of these issues have severely impacted your household over the last 7 years?</th>`;
 				
 				// tableHead += `<th nowrap>Household members</th>`;
@@ -798,6 +803,9 @@
 								tableBody += submitedData[k]['child_chronically_ill'];
 						tableBody += `</td>`;
 						tableBody += `<td>`;
+								tableBody += submitedData[k]['crop_profile'];
+						tableBody += `</td>`;
+						tableBody += `<td>`;
 								tableBody += submitedData[k]['livestock_main_source_of_labour'];
 						tableBody += `</td>`;
 						tableBody += `<td>`;
@@ -856,6 +864,18 @@
 									tableBody +="N/A";
 								}
 								
+						tableBody += `</td>`;
+						tableBody += `<td>`;
+								tableBody += submitedData[k]['household_practice_farming'];
+						tableBody += `</td>`;
+						tableBody += `<td>`;
+								tableBody += submitedData[k]['crops_cultivate'];
+						tableBody += `</td>`;
+						tableBody += `<td>`;
+								tableBody += submitedData[k]['crops_cultivate_other'];
+						tableBody += `</td>`;
+						tableBody += `<td>`;
+								tableBody += submitedData[k]['size_households_cultivate'];
 						tableBody += `</td>`;
 						tableBody += `<td>`;
 								if(submitedData[k]['issues_severely_impacted_household']){
@@ -1068,6 +1088,7 @@
 				tableHead += `<th nowrap>Age (in Months)</th>`;
 				tableHead += `<th nowrap>Is child suffering from any disability?</th>`;
 				tableHead += `<th nowrap>Is child suffering from any chronic illness?</th>`;
+				tableHead += `<th nowrap>Crop Profile</th>`;
 				tableHead += `<th nowrap>What is the main source of labour for your livestock production?</th>`;
 				tableHead += `<th nowrap>What is the CLOSEST/COMMONLY used livestock market name?</th>`;
 				tableHead += `<th nowrap>What is the CLOSEST/COMMONLY used livestock market (in kilometers)?</th>`;
@@ -1083,6 +1104,10 @@
 				tableHead += `<th nowrap>Does any member of your household own a motorbike?</th>`;
 				tableHead += `<th nowrap>Does any member of your household own a vehicle?</th>`;
 				tableHead += `<th nowrap>Does any member of your household participate in any of the following social groups?</th>`;
+				tableHead += `<th nowrap>Does your household practice farming?</th>`;
+				tableHead += `<th nowrap>If yes, what crops do you cultivate?</th>`;
+				tableHead += `<th nowrap>If yes, what crops do you cultivate? Other specify</th>`;
+				tableHead += `<th nowrap>What is the size of land that your households cultivate?</th>`;
 				tableHead += `<th nowrap>Which of these issues have severely impacted your household over the last 7 years?</th>`;
 				// tableHead += `<th nowrap>Household members</th>`;
 				tableHead += `<th>Approved By</th><th>Approved On</th>`;
@@ -1303,6 +1328,9 @@
 								tableBody += submitedData[k]['child_chronically_ill'];
 						tableBody += `</td>`;
 						tableBody += `<td>`;
+								tableBody += submitedData[k]['crop_profile'];
+						tableBody += `</td>`;
+						tableBody += `<td>`;
 								tableBody += submitedData[k]['livestock_main_source_of_labour'];
 						tableBody += `</td>`;
 						tableBody += `<td>`;
@@ -1361,6 +1389,18 @@
 									tableBody +="N/A";
 								}
 								
+						tableBody += `</td>`;
+						tableBody += `<td>`;
+								tableBody += submitedData[k]['household_practice_farming'];
+						tableBody += `</td>`;
+						tableBody += `<td>`;
+								tableBody += submitedData[k]['crops_cultivate'];
+						tableBody += `</td>`;
+						tableBody += `<td>`;
+								tableBody += submitedData[k]['crops_cultivate_other'];
+						tableBody += `</td>`;
+						tableBody += `<td>`;
+								tableBody += submitedData[k]['size_households_cultivate'];
 						tableBody += `</td>`;
 						tableBody += `<td>`;
 								if(submitedData[k]['issues_severely_impacted_household']){
@@ -1583,6 +1623,7 @@
 				tableHead += `<th nowrap>Age (in Months)</th>`;
 				tableHead += `<th nowrap>Is child suffering from any disability?</th>`;
 				tableHead += `<th nowrap>Is child suffering from any chronic illness?</th>`;
+				tableHead += `<th nowrap>Crop Profile</th>`;
 				tableHead += `<th nowrap>What is the main source of labour for your livestock production?</th>`;
 				tableHead += `<th nowrap>What is the CLOSEST/COMMONLY used livestock market name?</th>`;
 				tableHead += `<th nowrap>What is the CLOSEST/COMMONLY used livestock market (in kilometers)?</th>`;
@@ -1598,6 +1639,10 @@
 				tableHead += `<th nowrap>Does any member of your household own a motorbike?</th>`;
 				tableHead += `<th nowrap>Does any member of your household own a vehicle?</th>`;
 				tableHead += `<th nowrap>Does any member of your household participate in any of the following social groups?</th>`;
+				tableHead += `<th nowrap>Does your household practice farming?</th>`;
+				tableHead += `<th nowrap>If yes, what crops do you cultivate?</th>`;
+				tableHead += `<th nowrap>If yes, what crops do you cultivate? Other specify</th>`;
+				tableHead += `<th nowrap>What is the size of land that your households cultivate?</th>`;
 				tableHead += `<th nowrap>Which of these issues have severely impacted your household over the last 7 years?</th>`;
 				// tableHead += `<th nowrap>Household members</th>`;
 				tableHead += `<th nowrap>Rejected By</th>`;
@@ -1819,6 +1864,9 @@
 								tableBody += submitedData[k]['child_chronically_ill'];
 						tableBody += `</td>`;
 						tableBody += `<td>`;
+								tableBody += submitedData[k]['crop_profile'];
+						tableBody += `</td>`;
+						tableBody += `<td>`;
 								tableBody += submitedData[k]['livestock_main_source_of_labour'];
 						tableBody += `</td>`;
 						tableBody += `<td>`;
@@ -1877,6 +1925,18 @@
 									tableBody +="N/A";
 								}
 								
+						tableBody += `</td>`;
+						tableBody += `<td>`;
+								tableBody += submitedData[k]['household_practice_farming'];
+						tableBody += `</td>`;
+						tableBody += `<td>`;
+								tableBody += submitedData[k]['crops_cultivate'];
+						tableBody += `</td>`;
+						tableBody += `<td>`;
+								tableBody += submitedData[k]['crops_cultivate_other'];
+						tableBody += `</td>`;
+						tableBody += `<td>`;
+								tableBody += submitedData[k]['size_households_cultivate'];
 						tableBody += `</td>`;
 						tableBody += `<td>`;
 								if(submitedData[k]['issues_severely_impacted_household']){
@@ -2687,9 +2747,9 @@
 				xcelHeader.push("S.No.")
 				tableHeaderFields.push('sno')
 
-				xcelHeader.push(...['Country','UAI','Sub Location','Cluster','Respondent','First Name','Last Name','Phone Number','Email','Date Of Birth','Please enter the HHID as indicated on the roster','Do you have any questions?','Do you agree to participate in the study?','What is the name of the household head?','Is household head married?','household head spouse name','Dose the household head know their AGE or YEAR OF BIRTH?','household head OF BIRTH?','What is the age of the household head?','Household heads gender?','Do you gave an ID?','What is your National Identification number?','Do you or any member of this household own a mobile phone?','What is the type of phone?','What is the phone number you often use to communicate?','Your Mpesa number (For any taken/paments that we may give)','To whom does this number(Mpesa) belong?','How many members of this household own a mobile phone?','What is your highest level of education?','What is your current primary occupation?','Other occupation','How many household members are in the age group 5-17?','Of these, is there anyone suffering from disability?','Of these, is there anyone suffering from chronic illness?','How many household members are in the age group 18-65?','Of these, is there anyone suffering from disability?','Of these, is there anyone suffering from chronic illness?','How many household members are 66 and above years?','How many household members are below 5 years?','What is the name of child number?','What is sex?','When was born?','Age (in Months)','Is child suffering from any disability?','Is child suffering from any chronic illness?','What is the main source of labour for your livestock production?','What is the CLOSEST/COMMONLY used livestock market name?','What is the CLOSEST/COMMONLY used livestock market (in kilometers)?','What is the common means of transport to the CLOSEST/COMMONLY used livestock market?','How long does it to take you to bring your livestock to the CLOSEST/COMMONLY used market (in minutes) by $ {transport_means_label}?','How many Camels do you currently herd?','How many cattle do you currently herd?','How many goats do you currently herd?','How many sheep do you currently herd?','Do you ever use a satellite camp in a year?','Do you ever have livestock at base camp in a year?','How would you rate the current forage conditions in closter?','Does any member of your household own a motorbike?','Does any member of your household own a vehicle?','Does any member of your household participate in any of the following social groups?','Which of these issues have severely impacted your household over the last 7 years?']);
+				xcelHeader.push(...['Country','UAI','Sub Location','Cluster','Respondent','First Name','Last Name','Phone Number','Email','Date Of Birth','Please enter the HHID as indicated on the roster','Do you have any questions?','Do you agree to participate in the study?','What is the name of the household head?','Is household head married?','household head spouse name','Dose the household head know their AGE or YEAR OF BIRTH?','household head OF BIRTH?','What is the age of the household head?','Household heads gender?','Do you gave an ID?','What is your National Identification number?','Do you or any member of this household own a mobile phone?','What is the type of phone?','What is the phone number you often use to communicate?','Your Mpesa number (For any taken/paments that we may give)','To whom does this number(Mpesa) belong?','How many members of this household own a mobile phone?','What is your highest level of education?','What is your current primary occupation?','Other occupation','How many household members are in the age group 5-17?','Of these, is there anyone suffering from disability?','Of these, is there anyone suffering from chronic illness?','How many household members are in the age group 18-65?','Of these, is there anyone suffering from disability?','Of these, is there anyone suffering from chronic illness?','How many household members are 66 and above years?','How many household members are below 5 years?','What is the name of child number?','What is sex?','When was born?','Age (in Months)','Is child suffering from any disability?','Is child suffering from any chronic illness?','Crop Profile','What is the main source of labour for your livestock production?','What is the CLOSEST/COMMONLY used livestock market name?','What is the CLOSEST/COMMONLY used livestock market (in kilometers)?','What is the common means of transport to the CLOSEST/COMMONLY used livestock market?','How long does it to take you to bring your livestock to the CLOSEST/COMMONLY used market (in minutes) by $ {transport_means_label}?','How many Camels do you currently herd?','How many cattle do you currently herd?','How many goats do you currently herd?','How many sheep do you currently herd?','Do you ever use a satellite camp in a year?','Do you ever have livestock at base camp in a year?','How would you rate the current forage conditions in closter?','Does any member of your household own a motorbike?','Does any member of your household own a vehicle?','Does any member of your household participate in any of the following social groups?','Does your household practice farming?','If yes, what crops do you cultivate?','If yes, what crops do you cultivate? Others specify', 'What is the size of land that your households cultivate?','Which of these issues have severely impacted your household over the last 7 years?']);
 				
-				tableHeaderFields.push(...['country_id','uai_id','sub_location_id','cluster_id','username','first_name','last_name','mobile_number','email_id','dob','hhid','do_you_have_any_questions_txt','do_you_agree_to_participate_in_the_study','head_name','married','head_spouse_name','head_dob_knowledge','head_dob','head_age','head_gender','have_id','national_id','does_member_have_phone','phone_type','head_mobile_number','mpesa_no','number_belongs_to','total_member_have_phone','highest_education_level','current_primary_occupation','other_occupation','member_5_17','member_5_17_disable','member_5_17_chronic','member_18_65','member_18_65_disable','member_18_65_chronic','member_above_65','member_below_5','child_name','gender','child_dob','age','is_child_disable','child_chronically_ill','livestock_main_source_of_labour','live_stock_market_name','distance_between_home_market','transport_means','time_taken_to_market','total_camel','total_cattle','total_goat','total_sheep','ever_use_satellite_in_year','ever_use_livestock_in_year','current_forage_in_cluster','member_have_motorbike','member_have_vehicle','memner_of_group','issues_severely_impacted_household']);
+				tableHeaderFields.push(...['country_id','uai_id','sub_location_id','cluster_id','username','first_name','last_name','mobile_number','email_id','dob','hhid','do_you_have_any_questions_txt','do_you_agree_to_participate_in_the_study','head_name','married','head_spouse_name','head_dob_knowledge','head_dob','head_age','head_gender','have_id','national_id','does_member_have_phone','phone_type','head_mobile_number','mpesa_no','number_belongs_to','total_member_have_phone','highest_education_level','current_primary_occupation','other_occupation','member_5_17','member_5_17_disable','member_5_17_chronic','member_18_65','member_18_65_disable','member_18_65_chronic','member_above_65','member_below_5','child_name','gender','child_dob','age','is_child_disable','child_chronically_ill','crop_profile','livestock_main_source_of_labour','live_stock_market_name','distance_between_home_market','transport_means','time_taken_to_market','total_camel','total_cattle','total_goat','total_sheep','ever_use_satellite_in_year','ever_use_livestock_in_year','current_forage_in_cluster','member_have_motorbike','member_have_vehicle','memner_of_group','household_practice_farming','crops_cultivate','crops_cultivate_other','size_households_cultivate','issues_severely_impacted_household']);
 				
 				
 				xcelHeader.push(...['Latitude','Longitude','Uploaded By','Uploaded Datetime','Verification status']);

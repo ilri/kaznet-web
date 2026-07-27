@@ -49,12 +49,37 @@
 								<div class="col-sm-12 col-md-4 col-lg-4">
 									<div class="form-group my-3">
 										<label class="label-text">
+											Country<span style="color:red;">*</span>
+										</label>
+										<?php
+											// Map country name to its phone dial code so the phone-code
+											// dropdown can be synced automatically on selection.
+											$country_dial_codes = array(
+												'Ethiopia' => '+251',
+												'Kenya'    => '+254',
+												'Nigeria'  => '+234',
+											);
+										?>
+										<select class="form-control" name="country_id">
+											<option value="">-- Select --</option>
+											<?php foreach ($all_countries as $key => $value) {
+												$dial_code = isset($country_dial_codes[$value['name']]) ? $country_dial_codes[$value['name']] : ''; ?>
+												<option value="<?php echo $value['country_id'] ?>" data-code="<?php echo $dial_code; ?>"><?php echo $value['name']; ?></option>
+											<?php } ?>
+										</select>
+										<p class="country_id error" style="color: red;"></p>
+									</div>
+								</div>
+								<div class="col-sm-12 col-md-4 col-lg-4">
+									<div class="form-group my-3">
+										<label class="label-text">
 											Phone Number<span style="color:red;">*</span>
 										</label>
 										<span class="mobile_code">
 											<select name="mobile_code">
 												<option value="+251">+251</option>
 												<option value="+254">+254</option>
+												<option value="+234">+234</option>
 											</select>
 											</span>
 										<input type="text" class="form-control mobile_count" name="mobile_number" id="mobile_number" placeholder="Enter number"/>
@@ -165,6 +190,19 @@
 					$input = rep;
 				}).insertAfter($input);
 			});
+
+			// Auto-select the phone code that matches the chosen country so the
+			// user can't submit a country/phone-code mismatch.
+			function syncMobileCode() {
+				var code = $('select[name="country_id"] option:selected').data('code');
+				if(code) {
+					$('select[name="mobile_code"]').val(code);
+				}
+			}
+			$('select[name="country_id"]').on('change', syncMobileCode);
+			// Lock the phone code to the country selection: revert any manual change.
+			$('select[name="mobile_code"]').on('change', syncMobileCode);
+			syncMobileCode();
 		});
 </script>
 <!-- password text view Script end-->
@@ -193,7 +231,19 @@
 		var user_role = $('select[name="user_role"]').val();
 		var first_name = $('input[name="first_name"]').val();
 		var last_name = $('input[name="last_name"]').val();
+		var country_id = $('select[name="country_id"]').val();
+		var mobile_code = $('select[name="mobile_code"]').val();
 		var mobile_number = $('input[name="mobile_number"]').val();
+		// Nigeria mobile numbers are 10 digits; Kenya (+254) and Ethiopia (+251) are 9.
+		// Keep the label/expected-length lookup in one place so a future country
+		// (say +255 Tanzania) is a one-line addition.
+		var country_rules = {
+			'+234': { length: 10, label: 'Nigeria' },
+			'+251': { length: 9,  label: 'Ethiopia' },
+			'+254': { length: 9,  label: 'Kenya' }
+		};
+		var rule = country_rules[mobile_code] || { length: 9, label: 'selected country' };
+		var expected_length = rule.length;
 		var email = $('input[name="email"]').val();
 		var username = $('input[name="username"]').val();
 		var password = $('input[name="password"]').val();
@@ -226,13 +276,18 @@
 			error_count++;
 		}
 
+		if($.trim(country_id).length == 0){
+			$('.country_id').html('Country is mandatory');
+			error_count++;
+		}
+
 		if($.trim(mobile_number).length == 0){
 			$('.mobile_number').html('Please provide a valid Mobile Number.');
 			error_count++;
-		}else if($.trim(mobile_number).length != 9) {
-			$('.mobile_number').html('Please provide a valid Mobile Number nOt more than 9 digits.');
+		}else if($.trim(mobile_number).length != expected_length) {
+			$('.mobile_number').html('Please provide a valid ' + expected_length + '-digit Mobile Number for ' + rule.label + '.');
 			error_count++;
-		}else if(!isValidMobileNumber(mobile_number)) {
+		}else if(!isValidMobileNumber(mobile_number, expected_length)) {
 			$('.mobile_number').html('Please provide a valid Mobile Number.');
 			error_count++;
 		}
@@ -361,9 +416,11 @@
 			$('button[type="submit"]').html('Add User');
 		}
 	});
-	function isValidMobileNumber(mobile) {
-        var pattern = /^[0-9]{9,9}$/;
-		// var pattern = /^[+]?[0-9]{12,12}$/;
+	function isValidMobileNumber(mobile, expectedLength) {
+		// Digits-only, exact length. Default to 9 to keep old callers (no
+		// second argument) behaving as before.
+		expectedLength = expectedLength || 9;
+		var pattern = new RegExp('^[0-9]{' + expectedLength + ',' + expectedLength + '}$');
         return pattern.test(mobile);
     }
 	function isValidEmailAddress(emailAddress) {

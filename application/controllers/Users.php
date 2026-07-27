@@ -32,6 +32,9 @@ class Users extends CI_Controller {
 		$all_roles = $this->User_model->all_roles();
 		$result['all_roles'] = $all_roles;
 
+		$all_countries = $this->User_model->all_countries();
+		$result['all_countries'] = $all_countries;
+
 		//user data for profile info
 		$this->load->model('Dynamicmenu_model');
 		$profile_details = $this->Dynamicmenu_model->user_data();
@@ -81,8 +84,34 @@ class Users extends CI_Controller {
 			$error['last_name'] = 'Last name is mandatory.';
 			$error['status'] = 1;
 		}
+		$country_id = $this->input->post('country_id');
+		if(empty($country_id)) {
+			$error['country_id'] = 'Country is mandatory.';
+			$error['status'] = 1;
+		}
+
 		$mobile_code = $this->input->post('mobile_code');
 		$mobile_number = $mobile_code.$this->input->post('mobile_number');
+
+		// Ensure the submitted phone code matches the selected country so a
+		// tampered/bypassed client can't save a country/phone-code mismatch.
+		// Keep this map in sync with $country_dial_codes in views/user/create.php.
+		$country_dial_codes = array(
+			'Ethiopia' => '+251',
+			'Kenya'    => '+254',
+			'Nigeria'  => '+234',
+		);
+		if(!empty($country_id) && !empty($mobile_code)) {
+			$country = $this->User_model->get_country($country_id);
+			if(empty($country)) {
+				$error['country_id'] = 'Please select a valid country.';
+				$error['status'] = 1;
+			} else if(isset($country_dial_codes[$country['name']]) && $country_dial_codes[$country['name']] != $mobile_code) {
+				$error['mobile_number'] = 'Phone code does not match the selected country.';
+				$error['status'] = 1;
+			}
+		}
+
 		if(empty($mobile_number)) {
 			$error['mobile_number'] = 'Mobile number is mandatory.';
 			$error['status'] = 1;
@@ -773,16 +802,31 @@ class Users extends CI_Controller {
 		$result['sub_locs'] = $unique_sub_loc_id;
 		$result['clusters'] = $unique_cluster_id;
 
+		//fetch user country
+		$usercountryinfo = $this->db->select('country_id')->where('user_id', $user_id)->get('tbl_users')->row_array();
+
 		// Get all countries
+		if($usercountryinfo['country_id']){
+			$this->db->where('country_id', $usercountryinfo['country_id']);
+		}
 		$countries = $this->db->where('status', 1)->get('lkp_country')->result_array();
 		$result['countries'] = $countries;
 		// Get all uais
+		if(!empty($unique_country_id)){
+			$this->db->where_in('country_id', $unique_country_id);
+		}
 		$uai_list = $this->db->where('status', 1)->get('lkp_uai')->result_array();
 		$result['uai_list'] = $uai_list;
-		// Get all uais
+		// Get all sub_location
+		if(!empty($unique_country_id)){
+			$this->db->where_in('country_id', $unique_country_id);
+		}
 		$sub_loc_list = $this->db->where('status', 1)->get('lkp_sub_location')->result_array();
 		$result['sub_loc_list'] = $sub_loc_list;
 		// Get all uais
+		if(!empty($unique_country_id)){
+			$this->db->where_in('country_id', $unique_country_id);
+		}
 		$cluster_list = $this->db->where('status', 1)->get('lkp_cluster')->result_array();
 		$result['cluster_list'] = $cluster_list;
 
