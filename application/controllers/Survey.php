@@ -615,7 +615,7 @@ class Survey extends CI_Controller {
 		// Get all markets
 		if($loc_type == 'cluster') $this->db->where('cluster_id', $location);
 		else if($loc_type == 'uai') $this->db->where('uai_id', $loc_data['uai_id']);
-		$result['markets'] = $this->db->get('lkp_market')->result_array();
+		$result['markets'] = $this->db->where('status', 1)->get('lkp_market')->result_array();
 
 		// Get all approved respondents 
 		// if($loc_type == 'cluster') $this->db->where('cluster_id', $location);

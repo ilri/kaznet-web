@@ -595,7 +595,7 @@
                 tableHead += `<th>Status</th>`;
                 tableHead += `<th>Start Date</th>`;
                 tableHead += `<th>End Date</th>`;
-                tableHead += `<th>Actions123</th>`;
+                tableHead += `<th>Actions</th>`;
                 if ((role == 1 || role == 6)) {
 					tableHead += `<th class="text-left" nowrap><input type="checkbox" class="checkall_sub"></th>`;
 					// tableHead += `<th class="text-left" nowrap></th>`;
