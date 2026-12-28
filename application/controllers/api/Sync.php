@@ -128,6 +128,7 @@ class Sync extends CI_Controller {
 			'lkp_payment' => 'survey_id',
 			'tbl_user_profile' => 'id',
 			'tbl_transect_pastures' => 'id',
+			'tbl_contributor_flags' => 'id',
 			'forms' => 'id',
 			'submitted_data' => 'id'
 		);
@@ -229,6 +230,8 @@ class Sync extends CI_Controller {
 				} else if($table == 'tbl_f_survey_assignee') {
 					$this->db->where('table.user_id', $data['user_id']);
 					$this->db->where('table.status', 1);
+				} else if($table == 'tbl_contributor_flags') {
+					$this->db->where('table.user_id', $data['user_id']);
 				} else if($table == 'tbl_respondent_users' || $table == 'tbl_respondent_child_detail' || $table == 'tbl_respondent_hh_detail' || $table == 'tbl_transect_pastures') {
 					$this->db->where('table.added_by', $data['user_id']);
 

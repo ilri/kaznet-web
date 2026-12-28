@@ -1,9 +1,9 @@
-<script src="https://code.highcharts.com/highcharts.js"></script>
-    <script src="https://code.highcharts.com/modules/exporting.js"></script>
-    <script src="https://code.highcharts.com/modules/heatmap.js"></script>
-    <script src="https://code.highcharts.com/modules/export-data.js"></script>
-    <script src="https://code.highcharts.com/modules/accessibility.js"></script>
-    <script src="https://code.highcharts.com/modules/drilldown.js"></script>
+<script src="https://code.highcharts.com/11.3.0/highcharts.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/exporting.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/heatmap.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/export-data.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/accessibility.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/drilldown.js"></script>
     <!-- <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script> -->
     <link rel = "stylesheet" href = "http://cdn.leafletjs.com/leaflet-0.7.3/leaflet.css"/>
@@ -648,8 +648,8 @@
         </div>
     </div>
     <script src="https://code.jquery.com/jquery-3.6.4.js"></script>
-    <script src="https://code.highcharts.com/modules/exporting.js"></script>
-<script src="https://code.highcharts.com/modules/export-data.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/exporting.js"></script>
+<script src="https://code.highcharts.com/11.3.0/modules/export-data.js"></script>
 <script>
     $(function(){
         getSurveyDeatilsViewT1();

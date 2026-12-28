@@ -11,7 +11,8 @@
         <link rel="stylesheet" href="<?php echo base_url(); ?>include/assets/css/jquery.toast.min.css">
         <link rel="stylesheet" href="<?php echo base_url(); ?>include/assets/css/sweetalert.css">
         <link rel="stylesheet" href="<?php echo base_url(); ?>include/assets/css/style.css">
-    
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css">
+
         <script src="<?php echo base_url(); ?>include/assets/js/jquery.slim.min.js"></script>
         <script src="<?php echo base_url(); ?>include/js/jquery-3.5.1.min.js"></script>
         <script src="<?php echo base_url(); ?>include/assets/js/popper.min.js"></script>
@@ -24,12 +25,12 @@
         <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 
-<script src="https://code.highcharts.com/highcharts.js"></script>
-    <script src="https://code.highcharts.com/modules/exporting.js"></script>
-    <script src="https://code.highcharts.com/modules/heatmap.js"></script>
-    <script src="https://code.highcharts.com/modules/export-data.js"></script>
-    <script src="https://code.highcharts.com/modules/accessibility.js"></script>
-    <script src="https://code.highcharts.com/modules/drilldown.js"></script>
+<script src="https://code.highcharts.com/11.3.0/highcharts.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/exporting.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/heatmap.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/export-data.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/accessibility.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/drilldown.js"></script>
     <!-- <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script> -->
     <link rel = "stylesheet" href = "http://cdn.leafletjs.com/leaflet-0.7.3/leaflet.css"/>
@@ -181,7 +182,48 @@
             width:140px !important;
             max-width:200px !important;
             overflow:auto !important;
-            white-space:normal !important; 
+            white-space:normal !important;
+        }
+        .select2-container .select2-selection--multiple {
+            min-height: calc(1.5em + 0.75rem + 2px);
+            border: 1px solid #ced4da;
+            border-radius: 0.25rem;
+        }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice {
+            background-color: #6d1024;
+            border-color: #6d1024;
+            color: #fff;
+            padding: 2px 8px;
+        }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+            color: #fff;
+            margin-right: 5px;
+        }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
+            color: #fff;
+            opacity: 0.7;
+        }
+        .select2-container--default .select2-results__option[aria-selected="true"] {
+            background-color: #fff;
+            color: #212529;
+            position: relative;
+            padding-right: 30px;
+        }
+        .select2-container--default .select2-results__option[aria-selected="true"]::after {
+            content: "\2713";
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6d1024;
+            font-weight: bold;
+        }
+        .select2-container--default .select2-results__option--highlighted[aria-selected="true"] {
+            background-color: #6d1024;
+            color: #fff;
+        }
+        .select2-container--default .select2-results__option--highlighted[aria-selected="true"]::after {
+            color: #fff;
         }
     </style>
     <div class="container-fluid">
@@ -233,43 +275,61 @@
                                         <div class="row">
                                             <div class="col-sm-12 col-md-10 col-lg-10">
                                                 <div class="row">
-                                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                                    <div class="col-sm-12 col-md-6 col-lg-2">
                                                         <div class="form-group my-3">
                                                             <label for="" class="label-text">Country<span class="text-danger"> *</span></label>
                                                             <select class="form-control" id="country_id" name="country_id">
                                                                 <option value="">Select Country</option>
-                                                                <?php 
+                                                                <?php
                                                                 foreach($lkp_country as $key => $cvalue){ ?>
                                                                     <option value="<?=$cvalue['country_id'];?>"><?=$cvalue['name'];?></option>
                                                                 <?php  } ?>
                                                             </select>
                                                         </div>
                                                     </div>
-                                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                                         <div class="form-group my-3">
-                                                            <label for="" class="label-text">Market<span class="text-danger"> *</span></label>
-                                                            <select class="form-control selectpicker" id="market_id" name="market_id" multiple>
-                                                                <option value="">Select Market</option>
+                                                            <label for="" class="label-text">UAI<span class="text-danger"> *</span></label>
+                                                            <select class="form-control select2-market" id="uai_id" name="uai_id" multiple>
                                                             </select>
                                                         </div>
                                                     </div>
-                                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                                         <div class="form-group my-3">
-                                                            <label for="" class="label-text">Timeline</label>
+                                                            <label for="" class="label-text">Market<span class="text-danger"> *</span></label>
+                                                            <select class="form-control select2-market" id="market_id" name="market_id" multiple>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-12 col-md-6 col-lg-2">
+                                                        <div class="form-group my-3">
+                                                            <label for="" class="label-text">Reporting Period</label>
                                                             <select class="form-control" id="timeline_id" name="timeline_id">
-                                                                <option value="">Select Timeline</option>
                                                                 <?php
                                                                     // Get the current month and year
                                                                     $currentMonth = date('m');
                                                                     $currentYear = date('Y');
 
-                                                                    // Loop to generate options for the latest six months
+                                                                    // Loop to generate options for the latest six months; current month defaults selected
                                                                     for ($i = 0; $i < 6; $i++) {
                                                                         $monthText = date('F Y', mktime(0, 0, 0, $currentMonth - $i, 1, $currentYear));
                                                                         $monthValue = date('Y-m', mktime(0, 0, 0, $currentMonth - $i, 1, $currentYear));
-                                                                        echo "<option value='$monthValue'>$monthText</option>";
+                                                                        $selected = $i == 0 ? ' selected="selected"' : '';
+                                                                        echo "<option value='$monthValue'$selected>$monthText</option>";
                                                                     }
                                                                     ?>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-12 col-md-6 col-lg-2">
+                                                        <div class="form-group my-3">
+                                                            <label for="" class="label-text">Select Species</label>
+                                                            <select class="form-control" id="species_id" name="species_id">
+                                                                <option value="all">All</option>
+                                                                <option value="camel">Camel</option>
+                                                                <option value="cattle">Cattle</option>
+                                                                <option value="goats">Goats</option>
+                                                                <option value="sheep">Sheep</option>
                                                             </select>
                                                         </div>
                                                     </div>
@@ -280,9 +340,9 @@
                                                 <button class="btn btn-submit-active text-white get_data" id="get_data_t1" disabled style="background-color:gray">Submit</button>
                                             </div>
                                         </div>
-                                        
+
                                         <!-- Map End -->
-                                        <div class="div_survey_deatils_view"><b>Please select Country and Market filters</div>
+                                        <div class="div_survey_deatils_view"><b>Please select Country, UAI and Market filters</div>
                                         
                                     </div>
                                     
@@ -296,18 +356,40 @@
         </div>
     </div>
     <script src="https://code.jquery.com/jquery-3.6.4.js"></script>
-    <script src="https://code.highcharts.com/modules/exporting.js"></script>
-<script src="https://code.highcharts.com/modules/export-data.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/exporting.js"></script>
+<script src="https://code.highcharts.com/11.3.0/modules/export-data.js"></script>
 <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-multiselect/0.9.15/css/bootstrap-multiselect.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-multiselect/0.9.15/js/bootstrap-multiselect.min.js"></script> -->
 
 <script>
     $(function(){
         // getSurveyDeatilsViewT1();
-        // $( '.selectpicker' ).multiselect();
+        $('#uai_id').select2({
+            placeholder: 'Select UAI',
+            allowClear: true,
+            width: '100%',
+            closeOnSelect: false
+        });
+        $('#market_id').select2({
+            placeholder: 'Select Market',
+            allowClear: true,
+            width: '100%',
+            closeOnSelect: false
+        });
         loginrole = 1;
 	});
     var user_id = <?php echo $this->uri->segment(3)?>;
+    // country_id -> ISO currency code, keyed to lkp_country.country_id
+    var COUNTRY_CURRENCY = {
+        '1': 'ETB', // Ethiopia
+        '2': 'KES', // Kenya
+        '3': 'NGN', // Nigeria
+        '4': 'INR'  // India
+    };
+    function getCurrencyCode(country_id){
+        return COUNTRY_CURRENCY[country_id] || 'Local Currency';
+    }
     // $( document ).ready(function() {
     //     $('.get_data').trigger('click');
     // });
@@ -318,61 +400,64 @@
     $('body').on('click', '#tab_2', function(){
         		getSurveyDeatilsViewT2();
 	});
+
     $('.reset').on('click', function(){
 		location.reload();
 	});
 
-	 $('#country_id').on('change', function(){
+	$('#country_id').on('change', function(){
         var country_id=$(this).val();
-        if(country_id != '')
-        {
-            // $.ajax('<?=base_url()?>/reports/getClusterByCountry', {
-            //     type: 'POST',  // http method
-            //     data: { country_id: country_id },  // data to submit
-            //     success: function (data) {
-            //         $('#cluster_id').html(data);
-            //     }
-            // });
-
-			// $.ajax('<?=base_url()?>reports/getUaiByCountry', {
-            //     type: 'POST',  // http method
-            //     data: { country_id: country_id },  // data to submit
-            //     success: function (data) {
-            //         $('#uai_id').html(data);
-            //     }
-            // });
-            $.ajax('<?=base_url()?>reports/getMarketsByUaiCountry1', {
+        $('.div_survey_deatils_view').html('<b>Please select Country, UAI and Market filters</b>');
+        if(country_id != '') {
+            $.ajax('<?=base_url()?>reports/getUaiByCountry1', {
                 type: 'POST',  // http method
                 data: { country_id: country_id },  // data to submit
                 success: function (data) {
-                    $('#market_id').html("");
-                    $('#market_id').html(data);
-                    // $( '.selectpicker' ).multiselect( 'refresh' );
-                    $('#market_id').multiselect( 'refresh' );
+                    $('#uai_id').html(data).find('option[value=""]').remove();
+                    $('#uai_id').val(null).trigger('change');
+                    $('#market_id').html('<option value="">Select Market</option>').trigger('change');
                 }
             });
-            // if(loginrole==1){
-                // $('.get_data').css("background-color","rgb(111, 27, 40)");
-			    // $('.get_data').prop("disabled",false);
-            // }
         }else{
 			$('.get_data').css("background-color","rgb(147, 148, 150)");
 			$('.get_data').prop("disabled",true);
-            $('#cluster_id').html('<option value="">Select Cluster</option>');
-            $('#uai_id').html('<option value="">Select UAI</option>');
-            $('#sub_location_id').html('<option value="">Select Sub Location</option>');
-            
-        }   
+            $('#uai_id').html('<option value="">Select UAI</option>').trigger('change');
+            $('#market_id').html('<option value="">Select Market</option>').trigger('change');
+        }
      });
-     $('#market_id').on('change', function(){
-        var market_id=$(this).val();
-        
+
+    $('#uai_id').on('change', function(){
+        var uai_id=$(this).val();
+        $('.div_survey_deatils_view').html('<b>Please select Country, UAI and Market filters</b>');
         var country_id=$('select[name="country_id"]').val();
-        if(market_id != '' && country_id != '')
-        {
+        if(uai_id != null && uai_id != '' && country_id != '') {
+            $.ajax('<?=base_url()?>reports/getMarketMapByUai', {
+                type: 'POST',  // http method
+                data: { uai_id: uai_id },  // data to submit
+                success: function (data) {
+                    $('#market_id').html(data).find('option[value=""]').remove();
+                    $('#market_id').val(null).trigger('change');
+                }
+            });
+        }else{
+            $('.get_data').css("background-color","rgb(147, 148, 150)");
+			$('.get_data').prop("disabled",true);
+            $('#market_id').html('<option value="">Select Market</option>').trigger('change');
+        }
+    });
+
+    $('#market_id').on('change', function(){
+        var market_id=$(this).val();
+        $('.div_survey_deatils_view').html('<b>Please select Country, UAI and Market filters</b>');
+
+        var country_id=$('select[name="country_id"]').val();
+        var uai_id=$('select[name="uai_id"]').val();
+        if(market_id != null && market_id != '' && country_id != '' && uai_id != null && uai_id != '') {
+            $('.get_data').css("background-color","rgb(111, 27, 40)");
+                $('.get_data').prop("disabled",false);
             if(market_id.length>3){
                 alert("Max Markets you can select is only 3");
-                $('#market_id').val("");
+                $('#market_id').val(null).trigger('change');
                 $('.get_data').css("background-color","rgb(147, 148, 150)");
                 $('.get_data').prop("disabled",true);
             }else{
@@ -380,16 +465,18 @@
                 $('.get_data').prop("disabled",false);
             }
         }else{
-            
-                $('.get_data').css("background-color","rgb(147, 148, 150)");
-                $('.get_data').prop("disabled",true);
-           
+            $('.get_data').css("background-color","rgb(147, 148, 150)");
+            $('.get_data').prop("disabled",true);
         }
-     });
-	 $('#cluster_id').on('change', function(){
+    });
+
+    $('#timeline_id').on('change', function(){
+        $('.div_survey_deatils_view').html('<b>Please select Country, UAI and Market filters</b>');
+    });
+	
+    $('#cluster_id').on('change', function(){
         var cluster_id=$(this).val();
-        if(cluster_id != '')
-        {
+        if(cluster_id != '') {
 			$('.get_data').css("background-color","rgb(111, 27, 40)");
 			$('.get_data').prop("disabled",false);
 			$('#Submitted-tab').removeClass("disabledTab");
@@ -413,8 +500,7 @@
 					}
 				});
 			}
-        } 
-		else{
+        } else {
 			if(loginrole==1){
                 //empty
             }else{
@@ -425,53 +511,11 @@
             $('#respondent_id').html('<option value="">Select Respondent</option>');
             $('#market_id').html('<option value="">Select Market</option>');
         }   
-     });
-
-	$('#uai_id').on('change', function(){
-        var uai_id=$(this).val();
-		
-        if(uai_id != '')
-        {
-			$('.get_data').css("background-color","rgb(111, 27, 40)");
-			$('.get_data').prop("disabled",false);
-			$('#Submitted-tab').removeClass("disabledTab");
-			$('#Approved-tab').removeClass("disabledTab");
-			$('#Rejected-tab').removeClass("disabledTab");
-            $.ajax('<?=base_url()?>reports/getSubLocationByUai', {
-                type: 'POST',  // http method
-                data: { uai_id: uai_id },  // data to submit
-                success: function (data) {
-                    $('#sub_location_id').html(data);
-                }
-            });
-			if(survey_type=="Market Task"){
-				$.ajax('<?=base_url()?>reports/getMarketsByUai', {
-					type: 'POST',  // http method
-					data: { uai_id: uai_id },  // data to submit
-					success: function (data) {
-						$('#market_id').html(data);
-                        $('#cluster_id').html('<option value="">Select Cluster</option>');
-					}
-				});
-			}
-            
-        } 
-		else{
-			if(loginrole==1){
-                //empty
-            }else{
-                $('.get_data').css("background-color","rgb(147, 148, 150)");
-			    $('.get_data').prop("disabled",true);
-            }
-            $('#sub_location_id').html('<option value="">Select Sub Location</option>');
-            $('#contributor_id').html('<option value="">Select Contributor</option>');
-            $('#respondent_id').html('<option value="">Select Respondent</option>');
-        }   
     });
+
 	$('#sub_location_id').on('change', function(){
         var sub_location_id=$(this).val();
-        if(sub_location_id != '')
-        {
+        if(sub_location_id != '') {
             $.ajax('<?=base_url()?>reports/getContributorBySubLocation', {
                 type: 'POST',  // http method
                 data: { sub_location_id: sub_location_id },  // data to submit
@@ -480,17 +524,16 @@
 					$('#cluster_id').html('<option value="">Select Cluster</option>');
                 }
             });
-        } 
-		else{
+        } else {
             $('#contributor_id').html('<option value="">Select Contributor</option>');
             $('#respondent_id').html('<option value="">Select Respondent</option>');
         }   
     });
+
 	$('#contributor_id').on('change', function(){
         var contributor_id=$(this).val();
 		var page_id=0;
-        if(contributor_id != '')
-        {
+        if(contributor_id != '') {
             $.ajax('<?=base_url()?>reports/getRespondentByContributor', {
                 type: 'POST',  // http method
                 data: { contributor_id: contributor_id, page_id: page_id },  // data to submit
@@ -498,8 +541,7 @@
                     $('#respondent_id').html(data);
                 }
             });
-        } 
-		else{
+        } else{
             // $('#contributor_id').html('<option value="">Select Contributor</option>');
             $('#respondent_id').html('<option value="">Select Respondent</option>');
         }   
@@ -541,12 +583,14 @@
             //         selectedValuesString += option.value; // Add selected value to the string
             //     }
             // }
+            var uai_id=$('select[name="uai_id"]').val();
             var query_data = {
                 // filter_survey: filter,
                 country_id : country_id,
                 timeline_id : timeline_id,
                 sub_location_id : sub_location_id,
                 cluster_id : cluster_id,
+                uai_id : uai_id,
                 market_id : selectedValues,
                 // start_date : formatDate(start_date),
                 // end_date : formatDate(end_date)
@@ -576,7 +620,7 @@
                                     <!-- Contributor Graphs start -->
                                     <h4>Number of Animals Sold </h4>
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="camel">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Camel</h4>
@@ -586,7 +630,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="cattle">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Cattle</h4>
@@ -598,7 +642,7 @@
                                             </div>
                                         </div> 
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="goats">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Goats</h4>
@@ -608,7 +652,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="sheep">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Sheep</h4>
@@ -621,7 +665,7 @@
                                         </div> 
                                     </br><h4>Selling Price</h4>
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="camel">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Camel</h4>
@@ -633,7 +677,7 @@
                                             </div>
                                         </div>
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="cattle">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Cattle</h4>
@@ -645,7 +689,7 @@
                                             </div>
                                         </div>
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="goats">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Goats</h4>
@@ -657,7 +701,7 @@
                                             </div>
                                         </div>
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="sheep">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Sheep</h4>
@@ -670,7 +714,7 @@
                                         </div>
                                     <br/><h4>Body Condition of Animals Traded</h4>
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="camel">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Camel</h4>
@@ -680,7 +724,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="cattle">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Cattle</h4>
@@ -692,7 +736,7 @@
                                             </div>
                                         </div> 
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="goats">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Goats</h4>
@@ -702,7 +746,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="sheep">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Sheep</h4>
@@ -715,10 +759,10 @@
                                         </div> 
                                     </br><h4>Prices of Index Commodities</h4>
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="camel">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
-                                                        <h4 class="chart-title">Camel Milk (Liter)</h4>
+                                                        <h4 class="chart-title">Camel Milk Prices</h4>
                                                         <div class="map_height" id="camel_index_price"
                                                             style="width:100%;height: 260px;">
                                                         </div>
@@ -727,10 +771,10 @@
                                             </div>
                                         </div>
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="cattle">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
-                                                        <h4 class="chart-title">Cattle Milk (Liter)</h4>
+                                                        <h4 class="chart-title">Cattle Milk Prices</h4>
                                                         <div class="map_height" id="cattle_index_price"
                                                             style="width:100%;height: 260px;">
                                                         </div>
@@ -739,7 +783,7 @@
                                             </div>
                                         </div>
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="none">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Maize (KG)</h4>
@@ -751,7 +795,7 @@
                                             </div>
                                         </div>
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="none">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Sugar (KG)</h4>
@@ -763,7 +807,7 @@
                                             </div>
                                         </div>
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="none">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Rice (KG)</h4>
@@ -783,26 +827,40 @@
                             monthsimple_grouped_barchart('cattle_volumes', response.fielddata_cattle_volumes, response.market_name_list, 'Number');
                             monthsimple_grouped_barchart('goats_volumes', response.fielddata_goats_volumes, response.market_name_list, 'Number');
                             monthsimple_grouped_barchart('sheep_volumes', response.fielddata_sheep_volumes, response.market_name_list, 'Number');
-                            line_graph('camel_selling_price', response.fielddata_camel_selling_price, response.market_name_list, 'in Local Currency');
-                            line_graph('cattle_selling_price', response.fielddata_cattle_selling_price, response.market_name_list, 'in Local Currency');
-                            line_graph('goats_selling_price', response.fielddata_goats_selling_price, response.market_name_list, 'in Local Currency');
-                            line_graph('sheep_selling_price', response.fielddata_sheep_selling_price, response.market_name_list, 'in Local Currency');
-                            line_graph('camel_index_price', response.fielddata_camel_index_price, response.market_name_list, 'in Local Currency');
-                            line_graph('cattle_index_price', response.fielddata_cattle_index_price, response.market_name_list, 'in Local Currency');
-                            line_graph('maize_index_price', response.fielddata_maize_index_price, response.market_name_list, 'in Local Currency');
-                            line_graph('sugar_index_price', response.fielddata_sugar_index_price, response.market_name_list, 'in Local Currency');
-                            line_graph('rice_index_price', response.fielddata_rice_index_price, response.market_name_list, 'in Local Currency');
+                            var currency_code = getCurrencyCode(country_id);
+                            line_graph('camel_selling_price', response.fielddata_camel_selling_price, response.market_name_list, 'Price (' + currency_code + '/head)');
+                            line_graph('cattle_selling_price', response.fielddata_cattle_selling_price, response.market_name_list, 'Price (' + currency_code + '/head)');
+                            line_graph('goats_selling_price', response.fielddata_goats_selling_price, response.market_name_list, 'Price (' + currency_code + '/head)');
+                            line_graph('sheep_selling_price', response.fielddata_sheep_selling_price, response.market_name_list, 'Price (' + currency_code + '/head)');
+                            line_graph('camel_index_price', response.fielddata_camel_index_price, response.market_name_list, 'Price (' + currency_code + '/litre)');
+                            line_graph('cattle_index_price', response.fielddata_cattle_index_price, response.market_name_list, 'Price (' + currency_code + '/litre)');
+                            line_graph('maize_index_price', response.fielddata_maize_index_price, response.market_name_list, 'Price (' + currency_code + '/kg)');
+                            line_graph('sugar_index_price', response.fielddata_sugar_index_price, response.market_name_list, 'Price (' + currency_code + '/kg)');
+                            line_graph('rice_index_price', response.fielddata_rice_index_price, response.market_name_list, 'Price (' + currency_code + '/kg)');
                             monthsimple_grouped_barchart('camel_animal_trade', response.fielddata_camel_animal_trade, response.body_conditions, 'Number');
                             monthsimple_grouped_barchart('cattle_animal_trade', response.fielddata_cattle_animal_trade, response.body_conditions, 'Number');
                             monthsimple_grouped_barchart('goats_animal_trade', response.fielddata_goats_animal_trade, response.body_conditions1, 'Number');
                             monthsimple_grouped_barchart('sheep_animal_trade', response.fielddata_sheep_animal_trade, response.body_conditions1, 'Number');
-                           
+                            applySpeciesFilter();
                         }
                     }
                 }).always(function(response) {
                 // setTimeout(() => hideLoader(), 1000);
             });
         }
+
+        function applySpeciesFilter(){
+            var selected_species = $('#species_id').val();
+            if(!selected_species || selected_species == 'all'){
+                $('[data-species]').show();
+            }else{
+                $('[data-species]').hide();
+                $('[data-species="' + selected_species + '"]').show();
+            }
+        }
+        $('#species_id').on('change', function(){
+            applySpeciesFilter();
+        });
 
         function line_graph(divid, data, categoriesdata, yaxis_units){
              // Check if all values in the array are zeros
@@ -821,9 +879,14 @@
                     series: []
                 });
             } else {
-                
+
                 data = groupByName(data);
-                
+
+                // Skip zero-value points instead of plotting them flat on the axis
+                data = data.map(series => Object.assign({}, series, {
+                    data: series.data.map(value => (value === 0 ? null : value))
+                }));
+
                 Highcharts.chart(divid, {
 
                     // title: {
@@ -838,7 +901,7 @@
                     },
                     yAxis: {
                         title: {
-                            text: 'in Local Currency'
+                            text: yaxis_units
                         }
                     },
 
@@ -858,6 +921,7 @@
 
                     plotOptions: {
                         series: {
+                            connectNulls: false,
                             label: {
                                 connectorAllowed: false
                             },
@@ -897,7 +961,20 @@
         }
 
         function monthsimple_grouped_barchart(divid, data, categories, yaxis_units){
-            
+
+            // Skip categories (e.g. markets/UAIs) where every series is 0 - nothing to show for them
+            var keepIndexes = [];
+            for (var ci = 0; ci < categories.length; ci++) {
+                var hasValue = data.some(function(series){ return !!series.data[ci]; });
+                if (hasValue) keepIndexes.push(ci);
+            }
+            if (keepIndexes.length !== categories.length) {
+                categories = keepIndexes.map(function(ci){ return categories[ci]; });
+                data = data.map(function(series){
+                    return Object.assign({}, series, { data: keepIndexes.map(function(ci){ return series.data[ci]; }) });
+                });
+            }
+
             var ftype= '';
             if(divid =='average_liters_milk_per_day' ||divid =='average_Selling_Price' ){
                 ftype= '{point.y:.1f}';
@@ -906,7 +983,7 @@
             }
              // Assuming your graph data is stored in an array called 'data'
             // Check if all values in the array are zeros
-            const isAllZeros = data.every(code => code.data.every(value => value === 0));
+            const isAllZeros = categories.length === 0 || data.every(code => code.data.every(value => value === 0));
 
             if (isAllZeros) {
                 // If all values are zeros, display "No data" message

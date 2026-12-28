@@ -5,6 +5,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.3.0/dist/MarkerCluster.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.3.0/dist/MarkerCluster.Default.css" />
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@10.15.5/dist/sweetalert2.min.css">
+<link href="<?php echo base_url(); ?>include/assets/css/bootstrap-select.min.css" rel="stylesheet" />
 <style>
 	#img_element img{
 		max-width: 100%;
@@ -15,6 +16,11 @@
 	}
 	.hidden{
 		display: none;
+	}
+	/* map that plots the records of the tab it sits in */
+	.record-map{
+		height: 420px;
+		width: 100%;
 	}
     /* pagination css start*/
 	.dataTables_info{
@@ -143,7 +149,7 @@
                         <div class="row">
                             <div class="col-sm-12 col-md-10 col-lg-10">
                                 <div class="row">
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group my-3">
                                             <label for="" class="label-text">Country<span class="text-danger"> *</span></label>
                                             <select class="form-control" id="country_id" name="country_id">
@@ -155,7 +161,7 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group my-3">
                                             <label for="" class="label-text">UAI
 												<?php $loginrole = $this->session->userdata('role');
@@ -169,7 +175,7 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group my-3">
                                             <label for="" class="label-text" >Sub Location</label>
                                             <select class="form-control" id="sub_location_id" name="sub_location_id">
@@ -177,7 +183,7 @@
                                             </select>
                                         </div>
                                     </div>
-									<div class="col-sm-12 col-md-6 col-lg-4">
+									<div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group my-3">
                                             <label for="" class="label-text">Cluster
 												<?php 
@@ -195,15 +201,15 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group my-3">
                                             <label for="" class="label-text" >Contributor</label>
-                                            <select class="form-control" id="contributor_id" name="contributor_id" >
+                                            <select class="form-control selectpicker" id="contributor_id" name="contributor_id" data-live-search="true" data-width="100%" data-hide-disabled="true">
                                                 <option value="">Select Contributor</option>
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group my-3">
                                             <label for="" class="label-text">Respondent</label>
                                             <select class="form-control" id="respondent_id" name="respondent_id">
@@ -211,13 +217,13 @@
                                             </select>
                                         </div>
                                     </div>
-									<div class="col-sm-12 col-md-6 col-lg-4">
+									<div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group my-3">
                                             <label for="" class="label-text">Survey Start Date</label>
                                             <input type="date" name="start_date_vsd" id="txtFromDate" class="form-control" placeholder="Date" />
                                         </div>
                                     </div>
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group my-3">
                                         <label for="" class="label-text">Survey End Date</label>
                                         <input type="date" name="end_date_vsd" id="txtToDate" class="form-control" placeholder="Date" />
@@ -287,6 +293,16 @@
 									<div class="tab-pane fade show active" id="Submitted" role="tabpanel"
 									aria-labelledby="Submitted-tab">
 									<?php echo form_open('', array('id' => 'moderateVerifyDataForm')); ?>
+										<ul class="nav nav-tabs border-bottom-0 bg-transparent hidden" id="submited_view_tabs" role="tablist">
+											<li class="nav-item" role="presentation">
+												<button class="nav-link active" data-toggle="tab" data-target="#SubmittedTable" type="button" role="tab">Tabular View</button>
+											</li>
+											<li class="nav-item" role="presentation">
+												<button class="nav-link" data-toggle="tab" data-target="#SubmittedMap" type="button" role="tab" onclick="showRecordsMap('submited');">Map View</button>
+											</li>
+										</ul>
+										<div class="tab-content">
+										<div class="tab-pane fade show active" id="SubmittedTable" role="tabpanel">
 										<div class="text-right mt-2 mb-2 pr-3 d-flex justify-content-between">
 											<div class="input_place p-2 hidden" id="text_submit_search">
 												<div class="ml-auto">
@@ -316,10 +332,26 @@
                                             </table>
                                         </div>
                                         <div class="submited_pagination" id="submited_pagination"></div>
+										</div>
+										<div class="tab-pane fade" id="SubmittedMap" role="tabpanel">
+											<small class="text-muted" id="submited_map_info"></small>
+											<div id="submited_map" class="record-map"></div>
+										</div>
+										</div>
 									<?php echo form_close(); ?>
                                     </div>
                                     <div class="tab-pane fade " id="Approved" role="tabpanel"
                                         aria-labelledby="Approved-tab">
+										<ul class="nav nav-tabs border-bottom-0 bg-transparent hidden" id="approved_view_tabs" role="tablist">
+											<li class="nav-item" role="presentation">
+												<button class="nav-link active" data-toggle="tab" data-target="#ApprovedTable" type="button" role="tab">Tabular View</button>
+											</li>
+											<li class="nav-item" role="presentation">
+												<button class="nav-link" data-toggle="tab" data-target="#ApprovedMap" type="button" role="tab" onclick="showRecordsMap('approved');">Map View</button>
+											</li>
+										</ul>
+										<div class="tab-content">
+										<div class="tab-pane fade show active" id="ApprovedTable" role="tabpanel">
 										<div class="text-right mt-2 mb-2 pr-3 d-flex justify-content-between">
 											<span class="p-2 input_place hidden" id="text_approved_search">
 												<div class="ml-auto">
@@ -338,9 +370,25 @@
                                             </table>
                                         </div>
                                         <div id="approved_pagination" class="submited_pagination"></div>
+										</div>
+										<div class="tab-pane fade" id="ApprovedMap" role="tabpanel">
+											<small class="text-muted" id="approved_map_info"></small>
+											<div id="approved_map" class="record-map"></div>
+										</div>
+										</div>
                                     </div>
                                     <div class="tab-pane fade" id="Rejected" role="tabpanel"
                                         aria-labelledby="Rejected-tab">
+										<ul class="nav nav-tabs border-bottom-0 bg-transparent hidden" id="rejected_view_tabs" role="tablist">
+											<li class="nav-item" role="presentation">
+												<button class="nav-link active" data-toggle="tab" data-target="#RejectedTable" type="button" role="tab">Tabular View</button>
+											</li>
+											<li class="nav-item" role="presentation">
+												<button class="nav-link" data-toggle="tab" data-target="#RejectedMap" type="button" role="tab" onclick="showRecordsMap('rejected');">Map View</button>
+											</li>
+										</ul>
+										<div class="tab-content">
+										<div class="tab-pane fade show active" id="RejectedTable" role="tabpanel">
 										<div class="text-right mt-2 mb-2 pr-3 d-flex justify-content-between">
 											<div class="input_place p-2 hidden" id="text_rejected_search">
 												<div class="ml-auto">
@@ -357,6 +405,12 @@
                                             </table>
                                         </div>
                                         <div id="rejected_pagination" class="submited_pagination"></div>
+										</div>
+										<div class="tab-pane fade" id="RejectedMap" role="tabpanel">
+											<small class="text-muted" id="rejected_map_info"></small>
+											<div id="rejected_map" class="record-map"></div>
+										</div>
+										</div>
                                     </div>
                                 </div>
                             </div>
@@ -377,6 +431,26 @@
 			<!-- Modal body -->
 			<div class="modal-body">
 				<div id="img_element" style="height: auto; width: 100%;text-align:center"></div>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- Shows the recorded location of a single contributor record on the map -->
+<div class="modal" id="MapModal">
+	<div class="modal-dialog modal-lg">
+		<div class="modal-content">
+			<!-- Modal Header -->
+			<div class="modal-header">
+				<h6 class="modal-title">Record Location</h6>
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+			</div>
+			<!-- Modal body -->
+			<div class="modal-body">
+				<div id="map_element" style="height: 450px; width: 100%;"></div>
+				<div class="d-flex justify-content-between align-items-center mt-2">
+					<small id="map_coordinates" class="text-muted"></small>
+					<a id="map_google_link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">Open in Google Maps</a>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -501,9 +575,11 @@
 				}
 				$('#text_submit_search').removeClass('hidden');
 				$('#export_sub').removeClass('hidden');
+				$('#submited_view_tabs').removeClass('hidden');
 				var role = response.user_role;
 				var fields = response.fields;
 				var submitedData = response.submited_data;
+				setMapRecords("submited", submitedData);
 				var lkp_country = response.lkp_country;
 				var lkp_cluster = response.lkp_cluster;
 				var lkp_uai = response.lkp_uai;
@@ -564,7 +640,7 @@
 				
 				
 				tableHead += `<th>Terms & conditions</th><th>Signature</th>`;
-				tableHead += `<th>Latitude</th><th>Longitude</th>`;
+				tableHead += `<th>Latitude</th><th>Longitude</th><th nowrap>Map View</th>`;
 				tableHead += `<th>Uploaded By</th><th>Uploaded Datetime</th>`;
 
 				$('#submited_head').html(tableHead);
@@ -880,6 +956,7 @@
 								tableBody +="N/A";
 							}
 						tableBody += `</td>`;
+						tableBody += mapViewCell(submitedData[k]);
 						tableBody += `<td>`;
 							if(submitedData[k]['added_by1']){
 								tableBody += submitedData[k]['added_by1'];
@@ -898,6 +975,7 @@
 					}
 				}else{
 					$('#submited_body').html('<tr><td class="nodata" colspan="55"><h5 class="text-danger">No Data Found</h5></td></tr>');
+					hideViewTabs('submited');
 				}
 
 				// const curentPage = pageNo;
@@ -979,9 +1057,11 @@
 				}
 				$('#text_approved_search').removeClass('hidden');
 				$('#export_sub').removeClass('hidden');
+				$('#approved_view_tabs').removeClass('hidden');
 				var role = response.user_role;
 				var fields = response.fields;
 				var submitedData = response.submited_data;
+				setMapRecords("approved", submitedData);
 				var lkp_country = response.lkp_country;
 				var lkp_cluster = response.lkp_cluster;
 				var lkp_uai = response.lkp_uai;
@@ -1044,7 +1124,7 @@
 				
 				tableHead += `<th>Approved By</th><th>Approved On</th>`;
 				tableHead += `<th>Terms & conditions</th><th>Signature</th>`;
-				tableHead += `<th>Latitude</th><th>Longitude</th>`;
+				tableHead += `<th>Latitude</th><th>Longitude</th><th nowrap>Map View</th>`;
 				tableHead += `<th>Uploaded By</th><th>Uploaded Datetime</th>`;
 
 				$('#approved_head').html(tableHead);
@@ -1374,6 +1454,7 @@
 								tableBody +="N/A";
 							}
 						tableBody += `</td>`;
+						tableBody += mapViewCell(submitedData[k]);
 
 						tableBody += `<td>`;
 								tableBody += submitedData[k]['added_by1'];
@@ -1390,6 +1471,7 @@
 					
 				}else{
 					$('#approved_body').html('<tr><td class="nodata" colspan="55"><h5 class="text-danger">No Data Found</h5></td></tr>');
+					hideViewTabs('approved');
 				}
 
 				// const curentPage = pageNo;
@@ -1471,9 +1553,11 @@
 				}
 				$('#text_rejected_search').removeClass('hidden');
 				$('#export_sub').removeClass('hidden');
+				$('#rejected_view_tabs').removeClass('hidden');
 				var role = response.user_role;
 				var fields = response.fields;
 				var submitedData = response.submited_data;
+				setMapRecords("rejected", submitedData);
 				var lkp_country = response.lkp_country;
 				var lkp_cluster = response.lkp_cluster;
 				var lkp_uai = response.lkp_uai;
@@ -1537,7 +1621,7 @@
 				tableHead += `<th nowrap>Rejected Remarks</th>`;
 				
 				tableHead += `<th>Terms & conditions</th><th>Signature</th>`;
-				tableHead += `<th>Latitude</th><th>Longitude</th>`;
+				tableHead += `<th>Latitude</th><th>Longitude</th><th nowrap>Map View</th>`;
 				tableHead += `<th>Uploaded By</th><th>Uploaded Datetime</th>`;
 
 				$('#rejected_head').html(tableHead);
@@ -1869,6 +1953,7 @@
 								tableBody +="N/A";
 							}
 						tableBody += `</td>`;
+						tableBody += mapViewCell(submitedData[k]);
 
 						tableBody += `<td>`;
 								tableBody += submitedData[k]['added_by1'];
@@ -1885,6 +1970,7 @@
 					
 				}else{
 					$('#rejected_body').html('<tr><td class="nodata" colspan="55"><h5 class="text-danger">No Data Found</h5></td></tr>');
+					hideViewTabs('rejected');
 				}
 
 				// const curentPage = pageNo;
@@ -1948,9 +2034,42 @@
 	const pagination1 = new Pagination('#approved_pagination',onPagination1);
 	const pagination2 = new Pagination('#rejected_pagination',onPagination2);
 </script>
+<script src="<?php echo base_url(); ?>include/assets/js/bootstrap-select.min.js"></script>
 <!-- filters dependency -->
 <script>
 	var loginrole=<?php echo $this->session->userdata('role')?>;
+
+	$(function(){
+		hidePlaceholderOption($('#contributor_id'));
+		$('#contributor_id').selectpicker();
+	});
+
+	// The endpoints send a "Select Contributor" placeholder. It stays as the empty value
+	// the filters check for, but disabling it keeps the searchable list from offering it
+	// as though it were a contributor, data-hide-disabled drops it from the list.
+	function hidePlaceholderOption(select){
+		select.find('option[value=""]').prop('disabled', true);
+		select.val('');
+	}
+
+	// Put the contributor options in place, sorted by name, and refresh the searchable dropdown
+	function setContributorOptions(html){
+		let select = $('#contributor_id');
+		select.html(html);
+
+		let options = select.find('option').get();
+		options.sort(function(a, b){
+			// keep the placeholder on top so it stays the selected empty value
+			if(a.value === '') return -1;
+			if(b.value === '') return 1;
+			return $(a).text().trim().toLowerCase().localeCompare($(b).text().trim().toLowerCase());
+		});
+		select.append(options);
+
+		hidePlaceholderOption(select);
+		select.selectpicker('refresh');
+	}
+
 	$('.reset').on('click', function(){
 		location.reload();
 	});
@@ -1984,7 +2103,7 @@
 					type: 'POST',  // http method
 					data: { country_id: country_id },  // data to submit
 					success: function (data) {
-						$('#contributor_id').html(data);
+						setContributorOptions(data);
 					}
 				});
             }
@@ -2015,7 +2134,7 @@
                 type: 'POST',  // http method
                 data: { cluster_id: cluster_id },  // data to submit
                 success: function (data) {
-                    $('#contributor_id').html(data);
+                    setContributorOptions(data);
 					$('#uai_id').html('<option value="">Select UAI</option>');
 					$('#sub_location_id').html('<option value="">Select Sub Location</option>');
                 }
@@ -2038,7 +2157,7 @@
                 $('.get_data').css("background-color","rgb(147, 148, 150)");
 			    $('.get_data').prop("disabled",true);
             }
-            $('#contributor_id').html('<option value="">Select Contributor</option>');
+            setContributorOptions('<option value="">Select Contributor</option>');
             $('#respondent_id').html('<option value="">Select Respondent</option>');
         }   
     });
@@ -2066,7 +2185,7 @@
 					type: 'POST',  // http method
 					data: { uai_id: uai_id },  // data to submit
 					success: function (data) {
-						$('#contributor_id').html(data);
+						setContributorOptions(data);
 					}
 				});
             }
@@ -2089,7 +2208,7 @@
 			    $('.get_data').prop("disabled",true);
             }
             $('#sub_location_id').html('<option value="">Select Sub Location</option>');
-            $('#contributor_id').html('<option value="">Select Contributor</option>');
+            setContributorOptions('<option value="">Select Contributor</option>');
             $('#respondent_id').html('<option value="">Select Respondent</option>');
         }   
     });
@@ -2101,14 +2220,14 @@
                 type: 'POST',  // http method
                 data: { sub_location_id: sub_location_id },  // data to submit
                 success: function (data) {
-                    $('#contributor_id').html(data);
+                    setContributorOptions(data);
 					$('#cluster_id').html('<option value="">Select Cluster</option>');
                 }
             });
 			$('#respondent_id').html('<option value="">Select Respondent</option>');
         } 
 		else{
-            $('#contributor_id').html('<option value="">Select Contributor</option>');
+            setContributorOptions('<option value="">Select Contributor</option>');
             $('#respondent_id').html('<option value="">Select Respondent</option>');
         }   
     });
@@ -2135,9 +2254,176 @@
 <script src="https://unpkg.com/leaflet@1.3.1/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.3.0/dist/leaflet.markercluster.js"></script>
 <script>
+	var recordLocationMap = null;
+	var recordLocationMarker = null;
+	var recordLocationData = null;
+
+	// The tabular/map switch only makes sense once a tab has data, hiding it also falls
+	// back to the table so the map is never left on screen without records behind it
+	function hideViewTabs(tab){
+		$('#' + tab + '_view_tabs').addClass('hidden').find('button').first().tab('show');
+	}
+
+	// One map per tab, holding the records its table is currently showing
+	var recordMaps = {
+		submited: { map: null, markers: null, container: 'submited_map', info: 'submited_map_info', records: [] },
+		approved: { map: null, markers: null, container: 'approved_map', info: 'approved_map_info', records: [] },
+		rejected: { map: null, markers: null, container: 'rejected_map', info: 'rejected_map_info', records: [] }
+	};
+
+	// Hand the records of a tab to its map. Called every time a tab reloads its table,
+	// the map is only redrawn if it has been opened at least once.
+	function setMapRecords(tab, records){
+		let holder = recordMaps[tab];
+		if(!holder) return false;
+
+		holder.records = records || [];
+		if(holder.map !== null){
+			drawRecordsMap(tab);
+		}
+	}
+
+	// Open the map of a tab, the pane has to be visible before leaflet can size it
+	function showRecordsMap(tab){
+		setTimeout(function(){
+			drawRecordsMap(tab);
+		}, 300);
+	}
+
+	function drawRecordsMap(tab){
+		let holder = recordMaps[tab];
+		if(!holder) return false;
+
+		if(holder.map === null){
+			holder.map = L.map(holder.container).setView([0.569525, 34.558376], 5);
+			L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+				attribution: '&copy; <a href="https://osm.org/copyright">OpenStreetMap</a> contributors'
+			}).addTo(holder.map);
+			holder.markers = L.markerClusterGroup();
+			holder.map.addLayer(holder.markers);
+		}
+
+		holder.markers.clearLayers();
+
+		let points = [];
+		for (var i = 0; i < holder.records.length; i++) {
+			const record = holder.records[i];
+			let lat = parseFloat(record['lat']),
+			lng = parseFloat(record['lng']);
+
+			// A record without location details cannot be plotted
+			if(isNaN(lat) || isNaN(lng)) continue;
+
+			let marker = L.marker([lat, lng]);
+			marker.bindPopup(recordMapPopup(record, lat, lng));
+			holder.markers.addLayer(marker);
+			points.push([lat, lng]);
+		}
+
+		// Leaflet can only measure the container once it is on screen
+		holder.map.invalidateSize();
+		if(points.length > 0){
+			holder.map.fitBounds(points, { maxZoom: 15, padding: [20, 20] });
+		}
+
+		$('#' + holder.info).text(points.length + ' of ' + holder.records.length + ' records have location details.');
+	}
+
+	function recordMapPopup(record, lat, lng){
+		let popup = '';
+		if(record['added_by1']) popup += 'Uploaded By: ' + escapeMapText(record['added_by1']) + '<br>';
+		if(record['added_datetime']) popup += 'Uploaded On: ' + escapeMapText(record['added_datetime']) + '<br>';
+		popup += 'Latitude: ' + lat + ', Longitude: ' + lng;
+
+		return popup;
+	}
+
+	// Escape a value before it is placed inside markup
+	function escapeMapText(value){
+		if(value === null || value === undefined) return '';
+		return $('<div>').text(value).html();
+	}
+
+	// Escape a value before it is placed inside an html attribute
+	function escapeAttrValue(value){
+		if(value === null || value === undefined) return '';
+		return $('<div>').text(value).html().replace(/"/g, '&quot;');
+	}
+
+	// Build the "Map View" cell that is shown next to the latitude/longitude columns
+	function mapViewCell(record){
+		if(!record['lat'] || !record['lng']){
+			return `<td class="text-center">N/A</td>`;
+		}
+
+		let label = '';
+		if(record['added_by1']) label += 'Uploaded By: ' + record['added_by1'];
+		if(record['added_datetime']) label += (label != '' ? '<br>' : '') + 'Uploaded On: ' + record['added_datetime'];
+
+		let cell = `<td class="text-center">`;
+		cell += `<button type="button" class="btn btn-sm btn-submit text-white" title="View this record on the map"`;
+		cell += ` data-lat="` + escapeAttrValue(record['lat']) + `"`;
+		cell += ` data-lng="` + escapeAttrValue(record['lng']) + `"`;
+		cell += ` data-label="` + escapeAttrValue(label) + `"`;
+		cell += ` onclick="openMapPopup(this);"><i class="fa fa-map-marker"></i> View</button>`;
+		cell += `</td>`;
+
+		return cell;
+	}
+
+	// Show the location of a single record on the map
+	function openMapPopup(elem){
+		let lat = parseFloat(elem.getAttribute('data-lat')),
+		lng = parseFloat(elem.getAttribute('data-lng'));
+
+		if(isNaN(lat) || isNaN(lng)){
+			$.toast({
+				heading: 'Error!',
+				text: 'This record does not have valid location details.',
+				icon: 'error'
+			});
+			return false;
+		}
+
+		recordLocationData = {
+			lat: lat,
+			lng: lng,
+			label: elem.getAttribute('data-label')
+		};
+
+		$('#map_coordinates').text('Latitude: ' + lat + ', Longitude: ' + lng);
+		$('#map_google_link').attr('href', 'https://www.google.com/maps/search/?api=1&query=' + lat + ',' + lng);
+		$('#MapModal').modal('show');
+	}
+
+	// The map can only be drawn once the modal is visible, otherwise leaflet
+	// cannot calculate the size of its container
+	$('#MapModal').on('shown.bs.modal', function(){
+		if(recordLocationData === null) return;
+
+		if(recordLocationMap === null){
+			recordLocationMap = L.map('map_element');
+			L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+				attribution: '&copy; <a href="https://osm.org/copyright">OpenStreetMap</a> contributors'
+			}).addTo(recordLocationMap);
+		}
+
+		if(recordLocationMarker !== null){
+			recordLocationMap.removeLayer(recordLocationMarker);
+			recordLocationMarker = null;
+		}
+
+		recordLocationMap.setView([recordLocationData.lat, recordLocationData.lng], 15);
+		recordLocationMarker = L.marker([recordLocationData.lat, recordLocationData.lng]).addTo(recordLocationMap);
+		if(recordLocationData.label){
+			recordLocationMarker.bindPopup(recordLocationData.label).openPopup();
+		}
+		recordLocationMap.invalidateSize();
+	});
+
 	$('#mapview-tab').on('click', function(){
 		// loadAllLocationData(null);
-		setTimeout(function(){ 
+		setTimeout(function(){
 			map.invalidateSize()
 		}, 500);
 	})

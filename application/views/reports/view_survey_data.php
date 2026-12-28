@@ -5,6 +5,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.3.0/dist/MarkerCluster.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.3.0/dist/MarkerCluster.Default.css" />
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@10.15.5/dist/sweetalert2.min.css">
+<link href="<?php echo base_url(); ?>include/assets/css/bootstrap-select.min.css" rel="stylesheet" />
 <style>
 	#img_element img{
 		max-width: 100%;
@@ -15,6 +16,18 @@
 	}
 	.hidden{
 		display: none;
+	}
+	/* map that plots the records of the tab it sits in */
+	.record-map{
+		height: 420px;
+		width: 100%;
+	}
+	/* marks a record collected outside the contributor's assigned location */
+	.location-mismatch{
+		color: #dc3545;
+		font-weight: 700;
+		font-size: 16px;
+		cursor: help;
 	}
     /* pagination css start*/
 	.dataTables_info{
@@ -178,6 +191,13 @@
 			0% { transform: rotate(0deg); }
 			100% { transform: rotate(360deg); }
 		}
+
+		/* the record pin coloured by where it sits against its market boundary, the pin
+		   itself is the svg inside so the icon must not paint anything of its own */
+		.market-verdict-pin {
+			background: none;
+			border: 0;
+		}
     </style>
 	<!-- Loader markup -->
     <div id="overlay"></div>
@@ -252,7 +272,7 @@
                         <div class="row">
                             <div class="col-sm-12 col-md-10 col-lg-10">
                                 <div class="row">
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group my-3">
                                             <label for="" class="label-text">Country<span class="text-danger"> *</span></label>
                                             <select class="form-control" id="country_id" name="country_id">
@@ -264,7 +284,7 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group my-3">
                                             <label for="" class="label-text">UAI
 												<?php $loginrole = $this->session->userdata('role');
@@ -278,7 +298,7 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group my-3">
                                             <label for="" class="label-text" >Sub Location</label>
                                             <select class="form-control" id="sub_location_id" name="sub_location_id">
@@ -286,7 +306,7 @@
                                             </select>
                                         </div>
                                     </div>
-									<div class="col-sm-12 col-md-6 col-lg-4">
+									<div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group my-3">
                                             <label for="" class="label-text">Cluster
 												<?php 
@@ -304,10 +324,10 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group my-3">
                                             <label for="" class="label-text" >Contributor</label>
-                                            <select class="form-control" id="contributor_id" name="contributor_id" >
+                                            <select class="form-control selectpicker" id="contributor_id" name="contributor_id" data-live-search="true" data-width="100%" data-hide-disabled="true">
                                                 <option value="">Select Contributor</option>
                                             </select>
                                         </div>
@@ -315,7 +335,7 @@
 									<?php 
 									if($survey_type['type'] == "Market Task"){
 										?>
-										<div class="col-sm-12 col-md-6 col-lg-4">
+										<div class="col-sm-12 col-md-6 col-lg-3">
 											<div class="form-group my-3">
 												<label for="" class="label-text">Market</label>
 												<select class="form-control" id="market_id" name="market_id">
@@ -326,7 +346,7 @@
 										<?php 
 									}else if($survey_type['type'] == "Rangeland Task"){
 										?>
-										<div class="col-sm-12 col-md-6 col-lg-4">
+										<div class="col-sm-12 col-md-6 col-lg-3">
 											<div class="form-group my-3">
 												<label for="" class="label-text">Pasture Type</label>
 												<select class="form-control" id="pasture_type" name="pasture_type">
@@ -339,7 +359,7 @@
 										<?php 
 									}else{
 										?>
-										<div class="col-sm-12 col-md-6 col-lg-4">
+										<div class="col-sm-12 col-md-6 col-lg-3">
 											<div class="form-group my-3">
 												<label for="" class="label-text">Respondent</label>
 												<select class="form-control" id="respondent_id" name="respondent_id">
@@ -350,13 +370,13 @@
 										<?php 
 									}
 									?>
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group my-3">
                                             <label for="" class="label-text">Survey Start Date</label>
                                             <input type="date" name="start_date_vsd" id="txtFromDate" class="form-control" placeholder="Date" />
                                         </div>
                                     </div>
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group my-3">
                                         <label for="" class="label-text">Survey End Date</label>
                                         <input type="date" name="end_date_vsd" id="txtToDate" class="form-control" placeholder="Date" />
@@ -421,11 +441,24 @@
 							<!-- <div class="col-md-2 export_align">
 								<button type="button" class="btn btn-sm hidden"  id="export_sub" onclick="exportXcel()">Export data</button>
 							</div> -->
+							<div class="col-sm-12 col-md-12 col-lg-12">
+								<small class="text-muted"><span class="location-mismatch">*</span> Contributor is not assigned to the location of this record.</small>
+							</div>
                             <div class="col-sm-12 col-md-12 col-lg-12">
                                 <div class="tab-content" id="myTabContent">
 									<div class="tab-pane fade show active" id="Submitted" role="tabpanel"
 									aria-labelledby="Submitted-tab">
 									<?php echo form_open('', array('id' => 'moderateVerifyDataForm')); ?>
+										<ul class="nav nav-tabs border-bottom-0 bg-transparent hidden" id="submited_view_tabs" role="tablist">
+											<li class="nav-item" role="presentation">
+												<button class="nav-link active" data-toggle="tab" data-target="#SubmittedTable" type="button" role="tab">Tabular View</button>
+											</li>
+											<li class="nav-item" role="presentation">
+												<button class="nav-link" data-toggle="tab" data-target="#SubmittedMap" type="button" role="tab" onclick="showRecordsMap('submited');">Map View</button>
+											</li>
+										</ul>
+										<div class="tab-content">
+										<div class="tab-pane fade show active" id="SubmittedTable" role="tabpanel">
 										<div class="col-md-12 export_align">
 											<button type="button" class="btn btn-sm hidden"  id="export_sub" data-tabvalue=1 onclick="exportXcel(event)">Export data</button>
 										</div>
@@ -445,7 +478,7 @@
 											<?php } ?>
 											</div>
 										</div>
-                                        <div class="table-responsive" style="height:290px;">
+                                        <div class="table-responsive" style="height:600px;">
 											<div class="loaders" id="info_data">
 												<div class="d-flex flex-column align-items-center justify-content-center loader-height" >
 													<p class="text-color"><strong> Please select the Location in Filters to view data</strong></p>
@@ -459,10 +492,26 @@
                                             </table>
                                         </div>
                                         <div class="submited_pagination" id="submited_pagination"></div>
+										</div>
+										<div class="tab-pane fade" id="SubmittedMap" role="tabpanel">
+											<small class="text-muted" id="submited_map_info"></small>
+											<div id="submited_map" class="record-map"></div>
+										</div>
+										</div>
 									<?php echo form_close(); ?>
                                     </div>
                                     <div class="tab-pane fade " id="Approved" role="tabpanel"
                                         aria-labelledby="Approved-tab">
+										<ul class="nav nav-tabs border-bottom-0 bg-transparent hidden" id="approved_view_tabs" role="tablist">
+											<li class="nav-item" role="presentation">
+												<button class="nav-link active" data-toggle="tab" data-target="#ApprovedTable" type="button" role="tab">Tabular View</button>
+											</li>
+											<li class="nav-item" role="presentation">
+												<button class="nav-link" data-toggle="tab" data-target="#ApprovedMap" type="button" role="tab" onclick="showRecordsMap('approved');">Map View</button>
+											</li>
+										</ul>
+										<div class="tab-content">
+										<div class="tab-pane fade show active" id="ApprovedTable" role="tabpanel">
 										<div class="col-md-12 export_align">
 											<button type="button" class="btn btn-sm hidden"  id="export_ap" data-tabvalue=2 onclick="exportXcel(event)">Export data</button>
 										</div>
@@ -484,9 +533,25 @@
                                             </table>
                                         </div>
                                         <div id="approved_pagination" class="submited_pagination"></div>
+										</div>
+										<div class="tab-pane fade" id="ApprovedMap" role="tabpanel">
+											<small class="text-muted" id="approved_map_info"></small>
+											<div id="approved_map" class="record-map"></div>
+										</div>
+										</div>
                                     </div>
                                     <div class="tab-pane fade" id="Rejected" role="tabpanel"
                                         aria-labelledby="Rejected-tab">
+										<ul class="nav nav-tabs border-bottom-0 bg-transparent hidden" id="rejected_view_tabs" role="tablist">
+											<li class="nav-item" role="presentation">
+												<button class="nav-link active" data-toggle="tab" data-target="#RejectedTable" type="button" role="tab">Tabular View</button>
+											</li>
+											<li class="nav-item" role="presentation">
+												<button class="nav-link" data-toggle="tab" data-target="#RejectedMap" type="button" role="tab" onclick="showRecordsMap('rejected');">Map View</button>
+											</li>
+										</ul>
+										<div class="tab-content">
+										<div class="tab-pane fade show active" id="RejectedTable" role="tabpanel">
 										<div class="col-md-12 export_align">
 											<button type="button" class="btn btn-sm hidden"  id="export_rej" data-tabvalue=3 onclick="exportXcel(event)">Export data</button>
 										</div>
@@ -506,6 +571,12 @@
                                             </table>
                                         </div>
                                         <div id="rejected_pagination" class="submited_pagination"></div>
+										</div>
+										<div class="tab-pane fade" id="RejectedMap" role="tabpanel">
+											<small class="text-muted" id="rejected_map_info"></small>
+											<div id="rejected_map" class="record-map"></div>
+										</div>
+										</div>
                                     </div>
                                 </div>
                             </div>
@@ -526,6 +597,26 @@
 			<!-- Modal body -->
 			<div class="modal-body">
 				<div id="img_element" style="height: auto; width: 100%;text-align:center"></div>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- Shows the recorded location of a single survey record on the map -->
+<div class="modal" id="MapModal">
+	<div class="modal-dialog modal-lg">
+		<div class="modal-content">
+			<!-- Modal Header -->
+			<div class="modal-header">
+				<h6 class="modal-title">Record Location</h6>
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+			</div>
+			<!-- Modal body -->
+			<div class="modal-body">
+				<div id="map_element" style="height: 450px; width: 100%;"></div>
+				<div class="d-flex justify-content-between align-items-center mt-2">
+					<small id="map_coordinates" class="text-muted"></small>
+					<a id="map_google_link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">Open in Google Maps</a>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -656,14 +747,19 @@
 					});
 					$('#submited_body').html('<h4 class="text-center">No data Found</h4>');
 					$('#export_sub').addClass('hidden');
+					hideViewTabs('submited');
 					return false;
 				}
 				$('#text_submit_search').removeClass('hidden');
 				// $('#aprove_all_btn').removeClass('hidden');
 				$('#export_sub').removeClass('hidden');
+				$('#submited_view_tabs').removeClass('hidden');
 				var role = response.user_role;
 				var fields = response.fields;
+				setTransectFields(fields);
 				var submitedData = response.submited_data;
+				setMarketLocations(response.lkp_market);
+				setMapRecords("submited", submitedData);
 				var lkp_country = response.lkp_country;
 				var lkp_cluster = response.lkp_cluster;
 				var lkp_uai = response.lkp_uai;
@@ -730,7 +826,7 @@
 						}
 					}
 				}
-				tableHead += `<th>LATITUDE</th><th>LONGITUDE</th><th>Uploaded By</th><th>Uploaded Datetime</th>`;
+				tableHead += `<th>LATITUDE</th><th>LONGITUDE</th><th nowrap>Map View</th><th>Uploaded By</th><th>Uploaded Datetime</th>`;
 
 				$('#submited_head').html(tableHead);
 
@@ -780,8 +876,11 @@
 						// 	tableBody += `N/A`;
 						// }
 						// tableBody += `</td>`;
-						tableBody += `<td>`;
+						tableBody += `<td nowrap>`;
 								tableBody += submitedData[k]['first_name'];
+								if(submitedData[k]['location_mismatch'] == 1){
+									tableBody += ` <span class="location-mismatch" title="This record was collected outside the location assigned to this contributor">*</span>`;
+								}
 						tableBody += `</td>`;
 						
 						tableBody += `<td>`;
@@ -1117,6 +1216,7 @@
 									tableBody +="N/A";
 								}
 						tableBody += `</td>`;
+						tableBody += mapViewCell(submitedData[k]);
 						tableBody += `<td>`;
 								tableBody += submitedData[k]['first_name'];
 						tableBody += `</td>`;
@@ -1133,6 +1233,7 @@
 					}
 				}else{
 					$('#export_sub').addClass('hidden');
+					hideViewTabs('submited');
 					$('#submited_body').html('<tr><td class="nodata" colspan="55"><h5 class="text-danger">No Data Found</h5></td></tr>');
 					$('#overlay').fadeOut();
 					$('#loader').fadeOut();
@@ -1225,13 +1326,18 @@
 					});
 					$('#approved_body').html('<h4 class="text-center">No data Found</h4>');
 					$('#export_ap').addClass('hidden');
+					hideViewTabs('approved');
 					return false;
 				}
 				// $('#text_approved_search').removeClass('hidden');
 				$('#export_ap').removeClass('hidden');
+				$('#approved_view_tabs').removeClass('hidden');
 				var role = response.user_role;
 				var fields = response.fields;
+				setTransectFields(fields);
 				var submitedData = response.submited_data;
+				setMarketLocations(response.lkp_market);
+				setMapRecords("approved", submitedData);
 				var lkp_country = response.lkp_country;
 				var lkp_cluster = response.lkp_cluster;
 				var lkp_uai = response.lkp_uai;
@@ -1299,7 +1405,7 @@
 						}
 					}
 				}
-				tableHead += `<th>LATITUDE</th><th>LONGITUDE</th><th>Approved By</th><th>Approved On</th>`;
+				tableHead += `<th>LATITUDE</th><th>LONGITUDE</th><th nowrap>Map View</th><th>Approved By</th><th>Approved On</th>`;
 				tableHead += `<th>Uploaded By</th><th>Uploaded Datetime</th>`;
 
 				$('#approved_head').html(tableHead);
@@ -1349,8 +1455,11 @@
 						// 	tableBody += `N/A`;
 						// }
 						// tableBody += `</td>`;
-						tableBody += `<td>`;
+						tableBody += `<td nowrap>`;
 								tableBody += submitedData[k]['first_name'];
+								if(submitedData[k]['location_mismatch'] == 1){
+									tableBody += ` <span class="location-mismatch" title="This record was collected outside the location assigned to this contributor">*</span>`;
+								}
 						tableBody += `</td>`;
 						tableBody += `<td>`;
 								if(survey_id == 5 || survey_id == 7 || survey_id == 11){
@@ -1691,6 +1800,7 @@
 									tableBody +="N/A";
 								}
 						tableBody += `</td>`;
+						tableBody += mapViewCell(submitedData[k]);
 						tableBody += `<td>`;
 							if(submitedData[k]['pa_verified_by']){
 								for(cakey in cluster_admin){
@@ -1722,6 +1832,7 @@
 				}else{
 					$('#approved_body').html('<tr><td class="nodata" colspan="55"><h5 class="text-danger">No Data Found</h5></td></tr>');
 					$('#export_ap').addClass('hidden');
+					hideViewTabs('approved');
 					$('#overlay').fadeOut();
 					$('#loader').fadeOut();
 				}
@@ -1813,13 +1924,18 @@
 					});
 					$('#rejected_body').html('<h4 class="text-center">No data Found</h4>');
 					$('#export_rej').addClass('hidden');
+					hideViewTabs('rejected');
 					return false;
 				}
 				// $('#text_rejected_search').removeClass('hidden');
 				$('#export_rej').removeClass('hidden');
+				$('#rejected_view_tabs').removeClass('hidden');
 				var role = response.user_role;
 				var fields = response.fields;
+				setTransectFields(fields);
 				var submitedData = response.submited_data;
+				setMarketLocations(response.lkp_market);
+				setMapRecords("rejected", submitedData);
 				var lkp_country = response.lkp_country;
 				var lkp_cluster = response.lkp_cluster;
 				var lkp_uai = response.lkp_uai;
@@ -1882,7 +1998,7 @@
 						}
 					}
 				}
-				tableHead += `<th>LATITUDE</th><th>LONGITUDE</th><th>Rejected By</th>`;
+				tableHead += `<th>LATITUDE</th><th>LONGITUDE</th><th nowrap>Map View</th><th>Rejected By</th>`;
 				tableHead += `<th>Rejected On</th>`;
 				tableHead += `<th>Select Reasons</th>`;
 				tableHead += `<th>Uploaded By</th><th>Uploaded Datetime</th>`;
@@ -1935,8 +2051,11 @@
 						// 	tableBody += `N/A`;
 						// }
 						// tableBody += `</td>`;
-						tableBody += `<td>`;
+						tableBody += `<td nowrap>`;
 								tableBody += submitedData[k]['first_name'];
+								if(submitedData[k]['location_mismatch'] == 1){
+									tableBody += ` <span class="location-mismatch" title="This record was collected outside the location assigned to this contributor">*</span>`;
+								}
 						tableBody += `</td>`;
 						tableBody += `<td>`;
 								if(survey_id == 5 || survey_id == 7 || survey_id == 11){
@@ -2276,6 +2395,7 @@
 									tableBody +="N/A";
 								}
 						tableBody += `</td>`;
+						tableBody += mapViewCell(submitedData[k]);
 						tableBody += `<td>`;
 							if(submitedData[k]['pa_verified_by']){
 								for(cakey in cluster_admin){
@@ -2308,6 +2428,7 @@
 				}else{
 					$('#rejected_body').html('<tr><td class="nodata" colspan="55"><h5 class="text-danger">No Data Found</h5></td></tr>');
 					$('#export_rej').addClass('hidden');
+					hideViewTabs('rejected');
 				}
 				$('#overlay').fadeOut();
 				$('#loader').fadeOut();
@@ -2372,9 +2493,41 @@
 	const pagination1 = new Pagination('#approved_pagination',onPagination1);
 	const pagination2 = new Pagination('#rejected_pagination',onPagination2);
 </script>
+<script src="<?php echo base_url(); ?>include/assets/js/bootstrap-select.min.js"></script>
 <!-- filters dependency -->
 <script>
 	var loginrole=<?php echo $this->session->userdata('role')?>;
+
+	$(function(){
+		hidePlaceholderOption($('#contributor_id'));
+		$('#contributor_id').selectpicker();
+	});
+
+	// The endpoints send a "Select Contributor" placeholder. It stays as the empty value
+	// the filters check for, but disabling it keeps the searchable list from offering it
+	// as though it were a contributor, data-hide-disabled drops it from the list.
+	function hidePlaceholderOption(select){
+		select.find('option[value=""]').prop('disabled', true);
+		select.val('');
+	}
+
+	// Put the contributor options in place, sorted by name, and refresh the searchable dropdown
+	function setContributorOptions(html){
+		let select = $('#contributor_id');
+		select.html(html);
+
+		let options = select.find('option').get();
+		options.sort(function(a, b){
+			// keep the placeholder on top so it stays the selected empty value
+			if(a.value === '') return -1;
+			if(b.value === '') return 1;
+			return $(a).text().trim().toLowerCase().localeCompare($(b).text().trim().toLowerCase());
+		});
+		select.append(options);
+
+		hidePlaceholderOption(select);
+		select.selectpicker('refresh');
+	}
 
 	$('.reset').on('click', function(){
 		location.reload();
@@ -2415,7 +2568,7 @@
 					type: 'POST',  // http method
 					data: { country_id: country_id },  // data to submit
 					success: function (data) {
-						$('#contributor_id').html(data);
+						setContributorOptions(data);
 					}
 				});
 				if(survey_type=="Market Task"){
@@ -2457,7 +2610,7 @@
                 type: 'POST',  // http method
                 data: { cluster_id: cluster_id },  // data to submit
                 success: function (data) {
-                    $('#contributor_id').html(data);
+                    setContributorOptions(data);
 					$('#uai_id').html('<option value="">Select UAI</option>');
 					$('#sub_location_id').html('<option value="">Select Sub Location</option>');
                 }
@@ -2489,7 +2642,7 @@
                 $('.get_data').css("background-color","rgb(147, 148, 150)");
 			    $('.get_data').prop("disabled",true);
             }
-            $('#contributor_id').html('<option value="">Select Contributor</option>');
+            setContributorOptions('<option value="">Select Contributor</option>');
             $('#respondent_id').html('<option value="">Select Respondent</option>');
             $('#market_id').html('<option value="">Select Market</option>');
         }   
@@ -2530,7 +2683,7 @@
 					type: 'POST',  // http method
 					data: { uai_id: uai_id },  // data to submit
 					success: function (data) {
-						$('#contributor_id').html(data);
+						setContributorOptions(data);
 					}
 				});
             }
@@ -2562,7 +2715,7 @@
 			    $('.get_data').prop("disabled",true);
             }
             $('#sub_location_id').html('<option value="">Select Sub Location</option>');
-            $('#contributor_id').html('<option value="">Select Contributor</option>');
+            setContributorOptions('<option value="">Select Contributor</option>');
             $('#respondent_id').html('<option value="">Select Respondent</option>');
         }   
     });
@@ -2577,14 +2730,14 @@
                 type: 'POST',  // http method
                 data: { sub_location_id: sub_location_id },  // data to submit
                 success: function (data) {
-                    $('#contributor_id').html(data);
+                    setContributorOptions(data);
 					$('#cluster_id').html('<option value="">Select Cluster</option>');
                 }
             });
 			$('#respondent_id').html('<option value="">Select Respondent</option>');
         } 
 		else{
-            $('#contributor_id').html('<option value="">Select Contributor</option>');
+            setContributorOptions('<option value="">Select Contributor</option>');
             $('#respondent_id').html('<option value="">Select Respondent</option>');
         }   
     });
@@ -2614,8 +2767,506 @@
 <script src="https://unpkg.com/leaflet@1.3.1/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.3.0/dist/leaflet.markercluster.js"></script>
 <script>
+	var recordLocationMap = null;
+	var recordLocationMarker = null;
+	var recordLocationData = null;
+
+	// One colour per transect point, they repeat if a form ever carries more points
+	var transectColours = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4',
+		'#42d4f4', '#f032e6', '#bfef45', '#469990', '#9a6324', '#000075'];
+
+	// Some surveys walk a transect and record a lat/lng pair at every point along it.
+	// The pairs are found by their labels rather than by field id, so the same code
+	// keeps working on an environment where the form was built with different ids.
+	var transectFields = [];
+
+	function setTransectFields(fields){
+		transectFields = [];
+		if(!fields) return false;
+
+		let lats = {}, lngs = {};
+		for (var i = 0; i < fields.length; i++) {
+			let label = (fields[i]['label'] || '').toLowerCase().replace(/\s+/g, ' ').trim();
+			let found = label.match(/^(latitude|longitude) of the transect point (zero|[0-9]+)$/);
+			if(!found) continue;
+
+			let point = found[2] === 'zero' ? 0 : parseInt(found[2], 10);
+			if(found[1] === 'latitude'){
+				lats[point] = 'field_' + fields[i]['field_id'];
+			}else{
+				lngs[point] = 'field_' + fields[i]['field_id'];
+			}
+		}
+
+		// Only a point that has both halves can be put on the map
+		Object.keys(lats).map(Number).sort(function(a, b){ return a - b; }).forEach(function(point){
+			if(lngs[point]){
+				transectFields.push({ point: point, lat: lats[point], lng: lngs[point] });
+			}
+		});
+	}
+
+	// Market surveys record which market the reading was taken at. Where the market
+	// carries coordinates of its own a boundary of this radius is drawn around it, so
+	// it can be told at a glance whether the record was collected inside the market.
+	var MARKET_RADIUS = 50;
+	// The record plotted against the boundary carries the verdict in its colour, green
+	// when it was collected inside the boundary and red when it was outside. The
+	// boundary itself stays blue, it is the thing being judged against.
+	var MARKET_INSIDE = '#2e9e3f';
+	var MARKET_OUTSIDE = '#d7261e';
+	var MARKET_BOUNDARY = '#4363d8';
+	var mapSurveyId = <?php echo (int) $this->uri->segment(3); ?>;
+	var marketLocations = {};
+
+	// lkp_market is a lookup the report already loads. The coordinate columns are read
+	// by name so this keeps working whichever of the pairs the table carries.
+	function setMarketLocations(markets){
+		marketLocations = {};
+		if(!markets) return false;
+
+		let latNames = ['lat', 'latitude', 'market_lat', 'market_latitude'],
+		lngNames = ['lng', 'long', 'longitude', 'market_lng', 'market_longitude'];
+
+		for (var i = 0; i < markets.length; i++) {
+			let lat = firstNumber(markets[i], latNames),
+			lng = firstNumber(markets[i], lngNames);
+
+			// a market without coordinates simply has no boundary to draw
+			if(lat === null || lng === null) continue;
+
+			marketLocations[markets[i]['market_id']] = { name: markets[i]['name'], lat: lat, lng: lng };
+		}
+	}
+
+	// The first of the given columns the row carries as a usable number
+	function firstNumber(row, keys){
+		for (var i = 0; i < keys.length; i++) {
+			if(row[keys[i]] === undefined || row[keys[i]] === null || row[keys[i]] === '') continue;
+
+			let value = parseFloat(row[keys[i]]);
+			if(!isNaN(value)) return value;
+		}
+
+		return null;
+	}
+
+	// The market a record should be judged against, only the market surveys have one
+	function marketBoundary(record){
+		if(mapSurveyId != 5 && mapSurveyId != 7 && mapSurveyId != 11) return null;
+
+		return marketLocations[record['market_id']] || null;
+	}
+
+	// How far a point sits from the centre of a market, in metres
+	function marketDistance(at, market){
+		return L.latLng(at).distanceTo(L.latLng(market.lat, market.lng));
+	}
+
+	function insideMarket(at, market){
+		return marketDistance(at, market) <= MARKET_RADIUS;
+	}
+
+	// The verdict on a point, as the colour its plot is drawn in
+	function marketColour(at, market){
+		return insideMarket(at, market) ? MARKET_INSIDE : MARKET_OUTSIDE;
+	}
+
+	// How a record sits against the boundary of its market, as plain text
+	function marketVerdict(at, market){
+		let name = market.name ? market.name : 'the market';
+		if(at === null) return name + ': ' + MARKET_RADIUS + 'm boundary shown';
+
+		let away = Math.round(marketDistance(at, market));
+
+		return (insideMarket(at, market) ? 'Inside ' : 'Outside ') + name + ', ' + away + 'm from its centre';
+	}
+
+	// A map pin in the given colour, so a record plot carries its own verdict. Leaflet
+	// draws the default pin from an image, a div icon is what lets it be coloured.
+	function colouredPin(colour){
+		return L.divIcon({
+			html: '<svg xmlns="http://www.w3.org/2000/svg" width="25" height="41" viewBox="0 0 25 41">'
+				+ '<path d="M12.5 0.8C6.1 0.8 0.8 6.1 0.8 12.5c0 8.8 11.7 27.7 11.7 27.7s11.7-18.9 11.7-27.7'
+				+ 'c0-6.4-5.3-11.7-11.7-11.7z" fill="' + colour + '" stroke="#ffffff" stroke-width="1.6"/>'
+				+ '<circle cx="12.5" cy="12.5" r="4.4" fill="#ffffff"/></svg>',
+			className: 'market-verdict-pin',
+			iconSize: [25, 41],
+			iconAnchor: [12, 41],
+			popupAnchor: [1, -34]
+		});
+	}
+
+	// The marker for a record, wearing the colour of its verdict when it belongs to a
+	// market that carries a boundary
+	function recordMarker(at, market){
+		if(market === null) return L.marker(at);
+
+		return L.marker(at, { icon: colouredPin(marketColour(at, market)) });
+	}
+
+	// Draws the market and the boundary around it, and hands back the edges of the circle
+	// so the caller can take the whole boundary into its bounds
+	function drawMarketBoundary(target, market){
+		let circle = L.circle([market.lat, market.lng], {
+			radius: MARKET_RADIUS,
+			color: MARKET_BOUNDARY,
+			weight: 2,
+			fillColor: MARKET_BOUNDARY,
+			fillOpacity: 0.1
+		});
+		target.addLayer(circle);
+
+		target.addLayer(L.circleMarker([market.lat, market.lng], {
+			radius: 5,
+			color: MARKET_BOUNDARY,
+			weight: 2,
+			fillColor: '#ffffff',
+			fillOpacity: 1
+		}).bindPopup(escapeMapText(market.name ? market.name : 'Market')
+			+ '<br>' + MARKET_RADIUS + 'm boundary'
+			+ '<br>Latitude: ' + market.lat + ', Longitude: ' + market.lng));
+
+		// the corners of the box the circle sits in
+		let edge = circle.getBounds();
+
+		return [[edge.getNorth(), edge.getWest()], [edge.getSouth(), edge.getEast()]];
+	}
+
+	// The transect points held by one record, in the order they were walked
+	function transectPointList(record){
+		let points = [];
+		for (var i = 0; i < transectFields.length; i++) {
+			let lat = parseFloat(record[transectFields[i].lat]),
+			lng = parseFloat(record[transectFields[i].lng]);
+
+			if(isNaN(lat) || isNaN(lng)) continue;
+
+			points.push({ point: transectFields[i].point, lat: lat, lng: lng });
+		}
+
+		return points;
+	}
+
+	// The same points packed small enough to travel in an html attribute
+	function transectPoints(record){
+		return transectPointList(record).map(function(entry){
+			return entry.point + ',' + entry.lat + ',' + entry.lng;
+		}).join(';');
+	}
+
+	// Draws a walked transect onto a map, one colour per point plus the line joining
+	// them, and returns the points so the caller can take them into its bounds
+	function drawTransect(target, points){
+		let line = [];
+		for (var i = 0; i < points.length; i++) {
+			let at = [points[i].lat, points[i].lng];
+
+			target.addLayer(L.circleMarker(at, {
+				radius: 6,
+				color: '#ffffff',
+				weight: 2,
+				fillColor: transectColours[i % transectColours.length],
+				fillOpacity: 1
+			}).bindPopup('Transect point ' + points[i].point + '<br>Latitude: ' + points[i].lat + ', Longitude: ' + points[i].lng));
+
+			line.push(at);
+		}
+
+		if(line.length > 1){
+			target.addLayer(L.polyline(line, { color: 'rgb(111, 27, 40)', weight: 3, opacity: 0.7 }));
+		}
+
+		return line;
+	}
+
+	// Escape a value before it is placed inside an html attribute
+	function escapeAttrValue(value){
+		if(value === null || value === undefined) return '';
+		return $('<div>').text(value).html().replace(/"/g, '&quot;');
+	}
+
+	// Escape a value before it is placed inside markup
+	function escapeMapText(value){
+		if(value === null || value === undefined) return '';
+		return $('<div>').text(value).html();
+	}
+
+	// The tabular/map switch only makes sense once a tab has data, hiding it also falls
+	// back to the table so the map is never left on screen without records behind it
+	function hideViewTabs(tab){
+		$('#' + tab + '_view_tabs').addClass('hidden').find('button').first().tab('show');
+	}
+
+	// One map per tab, holding the records its table is currently showing
+	var recordMaps = {
+		submited: { map: null, markers: null, transects: null, boundaries: null, container: 'submited_map', info: 'submited_map_info', records: [] },
+		approved: { map: null, markers: null, transects: null, boundaries: null, container: 'approved_map', info: 'approved_map_info', records: [] },
+		rejected: { map: null, markers: null, transects: null, boundaries: null, container: 'rejected_map', info: 'rejected_map_info', records: [] }
+	};
+
+	// Hand the records of a tab to its map. Called every time a tab reloads its table,
+	// the map is only redrawn if it has been opened at least once.
+	function setMapRecords(tab, records){
+		let holder = recordMaps[tab];
+		if(!holder) return false;
+
+		holder.records = records || [];
+		if(holder.map !== null){
+			drawRecordsMap(tab);
+		}
+	}
+
+	// Open the map of a tab, the pane has to be visible before leaflet can size it
+	function showRecordsMap(tab){
+		setTimeout(function(){
+			drawRecordsMap(tab);
+		}, 300);
+	}
+
+	function drawRecordsMap(tab){
+		let holder = recordMaps[tab];
+		if(!holder) return false;
+
+		if(holder.map === null){
+			holder.map = L.map(holder.container, { maxZoom: 22 }).setView([0.569525, 34.558376], 5);
+			// transect points can sit a couple of metres apart, so the map is allowed to
+			// zoom past what the tiles carry, the tiles simply get scaled up
+			L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+				attribution: '&copy; <a href="https://osm.org/copyright">OpenStreetMap</a> contributors',
+				maxNativeZoom: 19,
+				maxZoom: 22
+			}).addTo(holder.map);
+			holder.markers = L.markerClusterGroup();
+			holder.map.addLayer(holder.markers);
+			// the transects sit outside the cluster group, clustering would swallow them
+			holder.transects = L.layerGroup().addTo(holder.map);
+			holder.boundaries = L.layerGroup().addTo(holder.map);
+		}
+
+		holder.markers.clearLayers();
+		holder.transects.clearLayers();
+		holder.boundaries.clearLayers();
+
+		let points = [], walked = 0, plotted = 0, outside = 0, judged = 0, boundaries = {};
+		for (var i = 0; i < holder.records.length; i++) {
+			const record = holder.records[i];
+			let lat = parseFloat(record['lat']),
+			lng = parseFloat(record['lng']);
+
+			// One boundary per market however many records were collected at it
+			let market = marketBoundary(record);
+			if(market !== null){
+				if(!boundaries[record['market_id']]){
+					boundaries[record['market_id']] = true;
+					points = points.concat(drawMarketBoundary(holder.boundaries, market));
+				}
+
+				if(!isNaN(lat) && !isNaN(lng)){
+					judged++;
+					if(!insideMarket([lat, lng], market)) outside++;
+				}
+			}
+
+			// A record without location details cannot be plotted
+			if(!isNaN(lat) && !isNaN(lng)) {
+				let marker = recordMarker([lat, lng], market);
+				marker.bindPopup(recordMapPopup(record, lat, lng));
+				holder.markers.addLayer(marker);
+				points.push([lat, lng]);
+				plotted++;
+			}
+
+			// the transect walked for this record, if the survey carries one
+			let transect = transectPointList(record);
+			if(transect.length > 0) {
+				points = points.concat(drawTransect(holder.transects, transect));
+				walked++;
+				// surveys such as 9 hold their location only in the transect points
+				if(isNaN(lat) || isNaN(lng)) plotted++;
+			}
+		}
+
+		// Leaflet can only measure the container once it is on screen
+		holder.map.invalidateSize();
+		if(points.length > 0){
+			holder.map.fitBounds(points, { maxZoom: 18, padding: [20, 20] });
+		}
+
+		let info = plotted + ' of ' + holder.records.length + ' records have location details.';
+		if(walked > 0){
+			info += ' ' + walked + ' of them carry a transect walk.';
+		}
+		if(judged > 0){
+			info += ' ' + outside + ' of ' + judged + ' were collected more than '
+				+ MARKET_RADIUS + 'm from their market.';
+		}
+		$('#' + holder.info).text(info);
+	}
+
+	function recordMapPopup(record, lat, lng){
+		let popup = '';
+		if(record['first_name']) popup += 'Uploaded By: ' + escapeMapText(record['first_name']) + '<br>';
+		if(record['datetime']) popup += 'Uploaded On: ' + escapeMapText(record['datetime']) + '<br>';
+		popup += 'Latitude: ' + lat + ', Longitude: ' + lng;
+
+		let market = marketBoundary(record);
+		if(market !== null){
+			popup += '<br>' + escapeMapText(marketVerdict([lat, lng], market));
+		}
+
+		return popup;
+	}
+
+	// Build the "Map View" cell that is shown next to the latitude/longitude columns
+	function mapViewCell(record){
+		// survey 9 does not collect a lat/lng of its own, its location lives in the
+		// transect point fields, so the button is offered on those alone as well
+		let packed = transectPoints(record);
+		let market = marketBoundary(record);
+		if((!record['lat'] || !record['lng']) && packed == '' && market === null){
+			return `<td class="text-center">N/A</td>`;
+		}
+
+		let label = '';
+		if(record['first_name']) label += 'Uploaded By: ' + record['first_name'];
+		if(record['datetime']) label += (label != '' ? '<br>' : '') + 'Uploaded On: ' + record['datetime'];
+
+		let cell = `<td class="text-center">`;
+		cell += `<button type="button" class="btn btn-sm btn-submit text-white" title="View this record on the map"`;
+		cell += ` data-lat="` + escapeAttrValue(record['lat']) + `"`;
+		cell += ` data-lng="` + escapeAttrValue(record['lng']) + `"`;
+		cell += ` data-label="` + escapeAttrValue(label) + `"`;
+		cell += ` data-points="` + escapeAttrValue(packed) + `"`;
+		if(market !== null){
+			cell += ` data-market-lat="` + escapeAttrValue(market.lat) + `"`;
+			cell += ` data-market-lng="` + escapeAttrValue(market.lng) + `"`;
+			cell += ` data-market-name="` + escapeAttrValue(market.name) + `"`;
+		}
+		cell += ` onclick="openMapPopup(this);"><i class="fa fa-map-marker"></i> View</button>`;
+		cell += `</td>`;
+
+		return cell;
+	}
+
+	// Show the location of a single record on the map
+	function openMapPopup(elem){
+		let lat = parseFloat(elem.getAttribute('data-lat')),
+		lng = parseFloat(elem.getAttribute('data-lng'));
+
+		// "point,lat,lng;point,lat,lng..." as packed by transectPoints()
+		let points = [],
+		packed = elem.getAttribute('data-points');
+		if(packed){
+			packed.split(';').forEach(function(entry){
+				let part = entry.split(',');
+				if(part.length === 3){
+					points.push({ point: part[0], lat: parseFloat(part[1]), lng: parseFloat(part[2]) });
+				}
+			});
+		}
+
+		// the market this record belongs to, on the surveys that are collected at one
+		let market = null,
+		marketLat = parseFloat(elem.getAttribute('data-market-lat')),
+		marketLng = parseFloat(elem.getAttribute('data-market-lng'));
+		if(!isNaN(marketLat) && !isNaN(marketLng)){
+			market = { lat: marketLat, lng: marketLng, name: elem.getAttribute('data-market-name') };
+		}
+
+		// a location of its own, a transect walk, or a market are each enough to map
+		let located = !isNaN(lat) && !isNaN(lng);
+		if(!located && points.length == 0 && market === null){
+			$.toast({
+				heading: 'Error!',
+				text: 'This record does not have valid location details.',
+				icon: 'error'
+			});
+			return false;
+		}
+
+		// where the map opens, falling back to the transect walk and then to the market
+		let centre = [lat, lng];
+		if(!located){
+			centre = points.length > 0 ? [points[0].lat, points[0].lng] : [market.lat, market.lng];
+		}
+
+		recordLocationData = {
+			lat: located ? lat : null,
+			lng: located ? lng : null,
+			centre: centre,
+			label: elem.getAttribute('data-label'),
+			points: points,
+			market: market
+		};
+
+		let coordinates = located ? 'Latitude: ' + lat + ', Longitude: ' + lng : 'Location taken from the transect walk';
+		if(points.length > 0){
+			coordinates += ' | ' + points.length + ' transect points';
+		}
+		if(market !== null){
+			coordinates += ' | ' + marketVerdict(located ? [lat, lng] : null, market);
+		}
+
+		$('#map_coordinates').text(coordinates);
+		$('#map_google_link').attr('href', 'https://www.google.com/maps/search/?api=1&query='
+			+ centre[0] + ',' + centre[1]);
+		$('#MapModal').modal('show');
+	}
+
+	// The map can only be drawn once the modal is visible, otherwise leaflet
+	// cannot calculate the size of its container
+	$('#MapModal').on('shown.bs.modal', function(){
+		if(recordLocationData === null) return;
+
+		if(recordLocationMap === null){
+			recordLocationMap = L.map('map_element', { maxZoom: 22 });
+			// transect points can sit a couple of metres apart, so the map is allowed to
+			// zoom past what the tiles carry, the tiles simply get scaled up
+			L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+				attribution: '&copy; <a href="https://osm.org/copyright">OpenStreetMap</a> contributors',
+				maxNativeZoom: 19,
+				maxZoom: 22
+			}).addTo(recordLocationMap);
+		}
+
+		// everything drawn last time goes, the group keeps that to one call
+		if(recordLocationMarker !== null){
+			recordLocationMap.removeLayer(recordLocationMarker);
+		}
+		recordLocationMarker = L.layerGroup().addTo(recordLocationMap);
+
+		recordLocationMap.setView(recordLocationData.centre, 15);
+
+		// only records that carry a location of their own get the plain marker, the rest
+		// are described by their transect points alone
+		if(recordLocationData.lat !== null){
+			// green or red against the boundary of its market, plain where there is none
+			let marker = recordMarker([recordLocationData.lat, recordLocationData.lng], recordLocationData.market);
+			recordLocationMarker.addLayer(marker);
+			if(recordLocationData.label){
+				marker.bindPopup(recordLocationData.label).openPopup();
+			}
+		}
+
+		// The transect walk, drawn as a line through the points in the order they were
+		// recorded, with every point in its own colour so they can be told apart
+		let bounds = [recordLocationData.centre];
+		bounds = bounds.concat(drawTransect(recordLocationMarker, recordLocationData.points || []));
+
+		// The boundary around the market, the record marker carries the verdict against it
+		if(recordLocationData.market !== null){
+			bounds = bounds.concat(drawMarketBoundary(recordLocationMarker, recordLocationData.market));
+		}
+
+		recordLocationMap.invalidateSize();
+		if(bounds.length > 1){
+			recordLocationMap.fitBounds(bounds, { maxZoom: 21, padding: [25, 25] });
+		}
+	});
+
 	// $('#mapview-tab').on('click', function(){
-	// 	setTimeout(function(){ 
+	// 	setTimeout(function(){
 	// 		map.invalidateSize()
 	// 	}, 500);
 	// })

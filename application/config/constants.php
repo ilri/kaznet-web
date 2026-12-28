@@ -83,3 +83,14 @@ defined('EXIT_USER_INPUT')     OR define('EXIT_USER_INPUT', 7); // invalid user 
 defined('EXIT_DATABASE')       OR define('EXIT_DATABASE', 8); // database error
 defined('EXIT__AUTO_MIN')      OR define('EXIT__AUTO_MIN', 9); // lowest automatically-assigned error code
 defined('EXIT__AUTO_MAX')      OR define('EXIT__AUTO_MAX', 125); // highest automatically-assigned error code
+
+/*
+|--------------------------------------------------------------------------
+| External API Keys
+|--------------------------------------------------------------------------
+|
+| Static keys used to authenticate server-to-server API calls (no user
+| session involved). Rotate by changing the value here.
+|
+*/
+defined('REPORTS_API_KEY') OR define('REPORTS_API_KEY', '2193bc866b01a33af96040e633517e2b7a98d7f9731624e3b2fd49bda57d09fb');

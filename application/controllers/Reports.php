@@ -11,8 +11,9 @@ class Reports extends CI_Controller {
 		$this->load->model('Auth_model');
 		// $session_allowed = $this->Auth_model->match_account_activity();
 		// if(!$session_allowed) redirect($baseurl.'auth/logout');
-		
+
         $this->load->model('FormModel');
+		$this->load->library('fcm_lib');
 	}
 	
 	public function index(){
@@ -707,6 +708,74 @@ class Reports extends CI_Controller {
 		$this->load->view('footer');
 	}
 	
+	/**
+	 * Mark every record that was collected at a location the contributer is not assigned to.
+	 * Adds a 'location_mismatch' flag (1/0) to each row so the survey data table can
+	 * highlight it next to the contributer name.
+	 */
+	private function flag_contributer_location_mismatch($survey_data) {
+		if (empty($survey_data)) {
+			return $survey_data;
+		}
+
+		$user_ids = array_unique(array_filter(array_column($survey_data, 'user_id')));
+		if (empty($user_ids)) {
+			return $survey_data;
+		}
+
+		$this->db->select('user_id, country_id, uai_id, sub_loc_id, cluster_id')
+				->from('tbl_user_unit_location')
+				->where_in('user_id', $user_ids)
+				->where('status', 1);
+		$assigned_rows = $this->db->get()->result_array();
+
+		// Group the location ids assigned to every contributer, level by level
+		$levels = ['country_id', 'uai_id', 'sub_loc_id', 'cluster_id'];
+		$assigned = [];
+		foreach ($assigned_rows as $row) {
+			if (!isset($assigned[$row['user_id']])) {
+				$assigned[$row['user_id']] = array_fill_keys($levels, []);
+			}
+			foreach ($levels as $level) {
+				if (!empty($row[$level])) {
+					$assigned[$row['user_id']][$level][] = $row[$level];
+				}
+			}
+		}
+
+		foreach ($survey_data as &$record) {
+			$record['location_mismatch'] = 0;
+
+			$user_id = isset($record['user_id']) ? $record['user_id'] : '';
+			// Nothing is assigned to this contributer, so there is nothing to compare against
+			if ($user_id === '' || !isset($assigned[$user_id])) {
+				continue;
+			}
+
+			$record_levels = [
+				'country_id' => isset($record['country_id']) ? $record['country_id'] : '',
+				'uai_id' => isset($record['uai_id']) ? $record['uai_id'] : '',
+				'sub_loc_id' => isset($record['sub_location_id']) ? $record['sub_location_id'] : '',
+				'cluster_id' => isset($record['cluster_id']) ? $record['cluster_id'] : ''
+			];
+
+			foreach ($record_levels as $level => $value) {
+				// Only compare the levels the contributer actually has an assignment for
+				if (empty($value) || count($assigned[$user_id][$level]) === 0) {
+					continue;
+				}
+
+				if (!in_array($value, $assigned[$user_id][$level])) {
+					$record['location_mismatch'] = 1;
+					break;
+				}
+			}
+		}
+		unset($record);
+
+		return $survey_data;
+	}
+
 	public function get_submited_data() {
 		$baseurl = base_url();
 		if (empty($this->session->userdata('login_id'))) {
@@ -810,7 +879,7 @@ class Reports extends CI_Controller {
 		// Fetch survey details and submitted data
 		$result = array_merge($result, $this->Reports_model->survey_details($data['survey_id']));
 		$survey_data = $this->Reports_model->survey_submited_data($data);
-		$result['submited_data'] = $survey_data['data'];
+		$result['submited_data'] = $this->flag_contributer_location_mismatch($survey_data['data']);
 		$result['total_records'] = $survey_data['total_records'];
 
 		echo json_encode($result);
@@ -910,7 +979,7 @@ class Reports extends CI_Controller {
 
 		// Fetch approved data
 		$survey_data = $this->Reports_model->survey_approved_data($data);
-		$result['submited_data'] = $survey_data['data'];
+		$result['submited_data'] = $this->flag_contributer_location_mismatch($survey_data['data']);
 		$result['total_records'] = $survey_data['total_records'];
 
 		echo json_encode($result);
@@ -1011,7 +1080,7 @@ class Reports extends CI_Controller {
 		// Fetch survey details and rejected data
 		$result = array_merge($result, $this->Reports_model->survey_details($data['survey_id']));
 		$survey_data = $this->Reports_model->survey_rejected_data($data);
-		$result['submited_data'] = $survey_data['data'];
+		$result['submited_data'] = $this->flag_contributer_location_mismatch($survey_data['data']);
 		$result['total_records'] = $survey_data['total_records'];
 
 		echo json_encode($result);
@@ -1131,6 +1200,17 @@ class Reports extends CI_Controller {
 
 
 
+	/**
+	 * Mints a short-lived OAuth2 access token for the FCM HTTP v1 API using the
+	 * Firebase service-account key. The legacy server-key API (fcm.googleapis.com/fcm/send)
+	 * was shut down by Google on 2024-06-20 and no longer accepts requests.
+	 */
+	/**
+	 * Resolves a CA bundle to pass via CURLOPT_CAINFO when PHP has no CA bundle
+	 * configured (common on stock Windows/WAMP installs), so TLS verification
+	 * can stay ON instead of disabling it like the old integration did.
+	 * Returns null when PHP already has curl.cainfo/openssl.cafile configured.
+	 */
 	public function verify_data(){
 		$baseurl = base_url();
 		$result = array();
@@ -1172,7 +1252,7 @@ class Reports extends CI_Controller {
 		$this->db->where('user_id', $this->session->userdata('login_id'));
 		$verifyingUserDetails = $this->db->get('tbl_users')->row_array();
 
-		define('FIREBASE_API_KEY', 'AAAAU3aENuY:APA91bGj_Jb-rjYNw2QKjAq-aMKCVvvFL-GzwMJwzjVgXq-f07IkWGX8H3r06Ym6n_7bFKleq9o8Qg0nxcilKsLobX-ma8nQIv-S7EVC7x-owiACt2hTQJBC43igp-swHz1_wlnsOxRe');
+		$fcmAccessToken = $this->fcm_lib->get_access_token();
 
 		foreach ($ids as $id) {
 			date_default_timezone_set('UTC');
@@ -1232,8 +1312,7 @@ class Reports extends CI_Controller {
 			//Update table
 			$query = $this->db->where('id', $id)->update($survey_table, $verification);
 
-			if(count($pushtoken) > 0) {
-				$title = "Data submitted by you for ".$taskDetails['title']." has been ";
+			if(count($pushtoken) > 0 && $fcmAccessToken) {
 				$title = ($status == 3) ? "rejected" : "approved";
 
 				if($status == 2) {
@@ -1244,36 +1323,18 @@ class Reports extends CI_Controller {
 					The data submitted by you for ".$taskDetails['title']." has been rejected by ".$verifyingUserDetails['first_name']." ".$verifyingUserDetails['last_name']." with below remarks.\n";
 				}
 				$body = $body.$linkedDetails;
-				
+
 				$msg = array(
-					'body'		=> $body,
-					'title'		=> $title,
-					// 'content'	=> json_encode($content),
+					'body'		=> (string) $body,
+					'title'		=> (string) $title,
 					'type'		=> "data",
-					'vibrate'	=> 1,
-					'sound'		=> 1,
+					'vibrate'	=> "1",
+					'sound'		=> "1",
 				);
 
-				$fields = array(
-					'registration_ids' => $pushtoken,
-					'priority' => 'high',
-					'data' => $msg
-				);
-
-				$headers = array(
-					'Authorization: key=' . FIREBASE_API_KEY,
-					'Content-Type: application/json'
-				);
-				$ch = curl_init();
-				curl_setopt( $ch,CURLOPT_URL, 'https://fcm.googleapis.com/fcm/send' );
-				curl_setopt( $ch,CURLOPT_POST, true );
-				curl_setopt( $ch,CURLOPT_HTTPHEADER, $headers );
-				curl_setopt( $ch,CURLOPT_RETURNTRANSFER, true );
-				curl_setopt( $ch,CURLOPT_SSL_VERIFYPEER, false );
-				curl_setopt( $ch,CURLOPT_POSTFIELDS, json_encode( $fields ) );
-
-				$chResult = curl_exec($ch );
-				curl_close( $ch );
+				foreach ($pushtoken as $utoken) {
+					$this->fcm_lib->send($fcmAccessToken, $utoken, $msg);
+				}
 			}
 
 			/*if($this->session->userdata('role') == 8){
@@ -2875,7 +2936,12 @@ class Reports extends CI_Controller {
 		$options = '';
 		$options .= '<option value="">Select Market </option>';
 		if(!empty($uai_id)){
-			$sub_locations = $this->db->where('uai_id', $uai_id)->where('status', 1)->get('lkp_market')->result_array();
+			if(is_array($uai_id)){
+				$this->db->where_in('uai_id', $uai_id);
+			}else{
+				$this->db->where('uai_id', $uai_id);
+			}
+			$sub_locations = $this->db->where('status', 1)->get('lkp_market')->result_array();
 			if(!empty($sub_locations)){
 				$columns = array_column($sub_locations, "name");
 				array_multisort($columns, SORT_ASC, $sub_locations);
@@ -2926,6 +2992,36 @@ class Reports extends CI_Controller {
 			// print_r($this->db->last_query());exit();
 		}
 		// print_r($country_id);exit();
+		echo $options;
+		die();
+	}
+	public function getMarketMapByUai(){
+		// The "Market" dropdown on dashboard_mobile.php posts map_id values (lkp_market_map.market_map_id),
+		// matched by Dashboard::get_users_1_mobile() against lkp_market.map_id - not lkp_market.market_id directly.
+		// So when narrowing the Market list by UAI, this must resolve to map_id, not market_id (getMarketsByUai
+		// returns market_id, which is the wrong id space for this dropdown).
+		$uai_id = $this->input->post('uai_id');
+		$options = '';
+		$options .= '<option value="">Select Market </option>';
+		if(!empty($uai_id)){
+			if(is_array($uai_id)){
+				$this->db->where_in('uai_id', $uai_id);
+			}else{
+				$this->db->where('uai_id', $uai_id);
+			}
+			$map_rows = $this->db->select('map_id')->where('status', 1)->where('map_id IS NOT NULL')->distinct()->get('lkp_market')->result_array();
+			$map_ids = array_column($map_rows, 'map_id');
+			if(!empty($map_ids)){
+				$sub_locations = $this->db->where_in('market_map_id', $map_ids)->where('status', 1)->get('lkp_market_map')->result_array();
+				if(!empty($sub_locations)){
+					$columns = array_column($sub_locations, "name");
+					array_multisort($columns, SORT_ASC, $sub_locations);
+					foreach ($sub_locations as $key => $uvalue) {
+						$options .= '<option value="'.$uvalue['market_map_id'].'">'.$uvalue['name'].'</option>';
+					}
+				}
+			}
+		}
 		echo $options;
 		die();
 	}

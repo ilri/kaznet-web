@@ -174,6 +174,31 @@
                     </div>
                 </div>
             </div>
+            <div class="col-sm-12 col-md-12 col-lg-12">
+                <div class="card mt-3 border-0" id="inactiveLocationCard" style="display:none;">
+                    <div class="card-body">
+                        <label class="label-text-1">Previously Assigned Locations</label>
+                        <div class="table-responsive">
+                            <table class="table table-striped" style="width:100%">
+                                <thead class="bg-dataTable">
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Country</th>
+                                        <th>Location Type</th>
+                                        <th>UAI</th>
+                                        <th>Sub Location</th>
+                                        <th>Cluster</th>
+                                        <th>Assigned On</th>
+                                        <th>Removed On</th>
+                                        <th>Removed By</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inactiveLocationBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -209,7 +234,8 @@ $('body').on('change', '[name="contributer"]', function(event) {
     contributer = $(this).val();
     $('#mapContributerForm').find('.error').empty();
     getLocationByUser(contributer);
-    
+    getInactiveLocations(contributer);
+
 });
 // Handle country change
 $('body').on('change', '[name="country"]', function(event) {    
@@ -481,6 +507,82 @@ function getLocationByUser(contributer) {
         }
     });
 }
+// Escape values before pushing them into the table markup
+function escapeHtml(value) {
+    if(value === null || value === undefined || value === '') return '-';
+    return $('<div>').text(value).html();
+}
+// Get the de-activated (previously assigned) locations of the selected contributer
+function getInactiveLocations(contributer) {
+    let card = $('#inactiveLocationCard'),
+    body = $('#inactiveLocationBody');
+
+    body.empty();
+    if(!contributer || contributer.toString().length === 0) {
+        card.css('display', 'none');
+        return false;
+    }
+
+    ajaxData['user_id'] = contributer;
+    $.ajax({
+        url: '<?php echo base_url(); ?>users/get_inactive_locations',
+        type: 'POST',
+        dataType : 'json',
+        data: ajaxData,
+        complete: function(data) {
+            var csrfData = JSON.parse(data.responseText);
+            ajaxData[csrfData.csrfName] = csrfData.csrfHash;
+            if(csrfData.csrfName && $('input[name="' + csrfData.csrfName + '"]').length > 0) {
+                $('input[name="' + csrfData.csrfName + '"]').val(csrfData.csrfHash);
+            }
+        },
+        error: function() {
+            card.css('display', 'none');
+        },
+        success: function(response) {
+            // If session error exists
+            if(response.session_err == 1) {
+                $.toast({
+                    heading: 'Session Error!',
+                    text: response.msg,
+                    icon: 'error'
+                });
+                return false;
+            }
+
+            if(response.status == 0) {
+                card.css('display', 'none');
+                return false;
+            }
+
+            let locations = response.locations || [];
+            if(locations.length === 0) {
+                card.css('display', 'none');
+                return false;
+            }
+
+            let HTML = '';
+            for (let i = 0; i < locations.length; i++) {
+                const location = locations[i];
+                const locType = location.cluster_name ? 'Cluster' : 'UAI';
+
+                HTML += `<tr>`;
+                HTML += `<td>${i + 1}</td>`;
+                HTML += `<td>${escapeHtml(location.country_name)}</td>`;
+                HTML += `<td>${locType}</td>`;
+                HTML += `<td>${escapeHtml(location.uai_name)}</td>`;
+                HTML += `<td>${escapeHtml(location.sub_location_name)}</td>`;
+                HTML += `<td>${escapeHtml(location.cluster_name)}</td>`;
+                HTML += `<td>${escapeHtml(location.assigned_datetime)}</td>`;
+                HTML += `<td>${escapeHtml(location.deactivated_datetime)}</td>`;
+                HTML += `<td>${escapeHtml(location.deactivated_by)}</td>`;
+                HTML += `</tr>`;
+            }
+            body.html(HTML);
+            card.css('display', 'block');
+        }
+    });
+}
 function getLocationByCountry(loc_type, country) {
     //send ajax request to get location details
     $('#uai_locations').css('display','none');
@@ -646,7 +748,14 @@ $('body').on('submit', '#mapContributerForm', function(event) {
                             text: data.msg,
                             icon: 'success',
                             afterHidden: function () {
-                                window.location.reload();
+                                // Reload the mapped locations and the previously assigned
+                                // locations without losing the selected contributer
+                                let contributer = $('[name="contributer"]');
+                                if(contributer.val()) {
+                                    contributer.trigger('change');
+                                } else {
+                                    window.location.reload();
+                                }
                             }
                         });
                     } else if(data.status == 0) {

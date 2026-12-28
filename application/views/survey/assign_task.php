@@ -910,7 +910,8 @@ function getRespondents() {
             // Set markets
             for (var i = 0; i < response.markets.length; i++) {
                 let mark = response.markets[i];
-                HTML += `<option value="${mark.market_id}">${mark.name}</option>`;
+                let daysLabel = mark.submission_days_allowed ? ` (${mark.submission_days_allowed})` : '';
+                HTML += `<option value="${mark.market_id}">${mark.name}${daysLabel}</option>`;
             }
             market.html(HTML);
             $('.selectpicker').selectpicker('refresh');

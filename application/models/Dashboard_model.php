@@ -7909,12 +7909,12 @@ class Dashboard_model extends CI_Model {
                     $temp=0;
                     if($value['market_id'] == $form_filed_id)
                     {
-                        if($value['field_743'] != NULL)
+                        if($value['field_743'] != NULL && $value['field_743'] >= 0)
                         {
                             $temp = $value['field_743'];
                             $totalUpload = $totalUpload + $temp ;
                         }
-                    }                   				
+                    }
 				}
 				array_push($camel_selling_price_option_item_array, array(
 						'name' => $form_filed_name,
@@ -7952,12 +7952,8 @@ class Dashboard_model extends CI_Model {
         $this->db->where_in('s5.pa_verified_status', [1,2]);
         $this->db->where('s5.status', 1); 
         $submited_data = $this->db->order_by('s5.id', 'DESC')->get()->result_array();
-        // $totalUpload = $this->db->order_by('rp.id', 'DESC')->get()->num_rows();
-        // print_r($this->db->last_query());
-        // exit();
-        $this->db->select('*');
-        $this->db->from('lkp_market');
-        $this->db->where('status', 1);
+
+        $this->db->select('*')->from('lkp_market')->where('status', 1);
         if(!empty($data['market_id'])) {
             $this->db->where('market_id', $data['market_id']);
         }
@@ -7968,24 +7964,20 @@ class Dashboard_model extends CI_Model {
 			
             $totalUpload = 0;				
 			$temp=0;
-				foreach ($submited_data as $value) {
-                    $temp=0;
-                    if($value['market_id'] == $form_filed_id)
-                    {
-                        if($value['field_748'] != NULL)
-                        {
-                            $temp = $value['field_748'];
-                            $totalUpload = $totalUpload + $temp ;
-                        } 
-                    }                   				
-				}
-				array_push($cattle_selling_price_option_item_array, array(
-						'name' => $form_filed_name,
-						'y' => $totalUpload
-					));
+            foreach ($submited_data as $value) {
+                $temp=0;
+                if($value['market_id'] == $form_filed_id){
+                    if($value['field_748'] != NULL && $value['field_748'] >= 0){
+                        $temp = $value['field_748'];
+                        $totalUpload = $totalUpload + $temp ;
+                    }
+                }
+            }
+            array_push($cattle_selling_price_option_item_array, array('name' => $form_filed_name, 'y' => $totalUpload));
 		}
 		return $cattle_selling_price_option_item_array;
 	}
+
     public function goats_selling_price_graph_array($data){
 		$goats_selling_price_option_item_array = array();
         
@@ -8035,12 +8027,12 @@ class Dashboard_model extends CI_Model {
                     $temp=0;
                     if($value['market_id'] == $form_filed_id)
                     {
-                        if($value['field_753'] != NULL)
+                        if($value['field_753'] != NULL && $value['field_753'] >= 0)
                         {
                             $temp = $value['field_753'];
                             $totalUpload = $totalUpload + $temp ;
-                        } 
-                    }                   				
+                        }
+                    }
 				}
 				array_push($goats_selling_price_option_item_array, array(
 						'name' => $form_filed_name,
@@ -8098,12 +8090,12 @@ class Dashboard_model extends CI_Model {
                     $temp=0;
                     if($value['market_id'] == $form_filed_id)
                     {
-                        if($value['field_758'] != NULL)
+                        if($value['field_758'] != NULL && $value['field_758'] >= 0)
                         {
                             $temp = $value['field_758'];
                             $totalUpload = $totalUpload + $temp ;
                         }
-                    }                   				
+                    }
 				}
 				array_push($sheep_selling_price_option_item_array, array(
 						'name' => $form_filed_name,
@@ -8494,7 +8486,8 @@ class Dashboard_model extends CI_Model {
             // $form_filed_id = $fvalue['multi_id'];
             $form_filed_value = $fvalue['value'];
             $form_filed_name = $fvalue['label'];
-			
+
+			$color = '#717276';
 			switch ($form_filed_value) {
 				case '1':
                     $color='#165DFF';
@@ -8583,7 +8576,9 @@ class Dashboard_model extends CI_Model {
             // $form_filed_id = $fvalue['multi_id'];
             $form_filed_value = $fvalue['value'];
             // $form_filed_name = $fvalue['label'];
-			
+
+			$color = '#717276';
+			$form_filed_name = $fvalue['label'];
 			switch ($form_filed_value) {
 				case 'Yes':
                     $color='#165DFF';
@@ -9003,28 +8998,26 @@ class Dashboard_model extends CI_Model {
         if(!empty($data['country_id'])) {
             $this->db->where('s11.country_id', $data['country_id']);
         }
-        // if(!empty($data['market_id'])) {
-        //     $this->db->where('s11.market_id', $data['market_id']);
-        // }
+        if(!empty($data['market_id'])) {
+            $this->db->where_in('s11.market_id', $data['market_id']);
+        }
         // if(!empty($data['cluster_id'])) {
         //     $this->db->where('s11.cluster_id', $data['cluster_id']);
         // }
-        // if(!empty($data['uai_id'])) {
-        //     $this->db->where('s11.uai_id', $data['uai_id']);
-        // }
+        if(!empty($data['uai_id'])) {
+            $this->db->where_in('s11.uai_id', $data['uai_id']);
+        }
         // if(!empty($data['sub_location_id'])) {
         //     $this->db->where('s11.sub_location_id', $data['sub_location_id']);
         // }
-        // if(!empty($data['start_date']) && !empty($data['end_date'])){
-        //     $this->db->where('DATE(s11.datetime) >=', $data['start_date']);
-        //     $this->db->where('DATE(s11.datetime) <=', $data['end_date']);
-        // }
-        $this->db->where_in('s11.pa_verified_status', [1,2]);
-        $this->db->where('s11.status', 1);             
-        
+        if(!empty($data['start_date']) && !empty($data['end_date'])){
+            $this->db->where('DATE(s11.datetime) >=', $data['start_date']);
+            $this->db->where('DATE(s11.datetime) <=', $data['end_date']);
+        }
+        $this->db->where('s11.pa_verified_status', 2);
+        $this->db->where('s11.status', 1);
         $submited_data = $this->db->order_by('s11.id', 'DESC')->get()->result_array();
-        // print_r($this->db->last_query());
-        // exit();
+
         foreach ($formfield_options as $option) {
             $form_filed_name =$option['name'];
             // Get the current year and month
@@ -9056,51 +9049,40 @@ class Dashboard_model extends CI_Model {
                 // echo 'Week End: ' . $startDate->format('Y-m-d') . '<br>';
                 $startDate->modify('+1 day');
                 // $form_filed_name ='Week'.$i.'-'.date('M-Y', strtotime($loop_Start_date));
-                $weeknumber =date('W',strtotime($loop_Start_date));
+                $loop_end_datetime = $loop_end_date.' 23:59:59';
 
-                $i++; 
+                $i++;
                 $totalUpload =0;
                 $unique_user = array();
                 $unique_user_count=0;
                 foreach ($submited_data as $value) {
-
-                        if($option['market_id'] == $value['market_id'])
-                        {
-                            if($value['field_861'] != NULL)
-                            {
-                                if($weeknumber == date('W',strtotime($value['datetime']))){
-                                    $temp = $value['field_861'];
-                                    $totalUpload = $totalUpload + $temp ;
-                                    if (!in_array($value['user_id'] , $unique_user)) {
-                                        array_push($unique_user,$value['user_id']);
-                                    }
+                    if($option['market_id'] == $value['market_id']) {
+                        if($value['field_861'] != NULL) {
+                            if($value['datetime'] >= $loop_Start_date && $value['datetime'] <= $loop_end_datetime){
+                                $temp = $value['field_861'];
+                                $totalUpload = $totalUpload + $temp ;
+                                if (!in_array($value['user_id'] , $unique_user)) {
+                                    array_push($unique_user,$value['user_id']);
                                 }
                             }
-                            
-                        }
-                        
+                        }                        
+                    }      
                 } 
-                // print_r($totalUpload);
-                // print_r('pre');
                 $unique_user_count = count($unique_user);
                 if($unique_user_count !=0){
                     $totalUpload = round($totalUpload/$unique_user_count,0);
                 }
-                // print_r($unique_user_count);
-                // print_r('pre');
                 array_push($data_array,$totalUpload);               
             }
-            array_push($camel_volumes_date_graph_array, array(
-                    'name' => $form_filed_name,
+            array_push($camel_volumes_date_graph_array, array('name' => $form_filed_name, 'data' => $data_array
                     // 'color' => $color,
-                    'data' => $data_array
-                ));
+            ));
 		}
 		return $camel_volumes_date_graph_array;
 	}
+
     public function cattle_volumes_date_graph_array($data){
 		$cattle_volumes_date_graph_array = array();
-        // print_r($data['market_id']);exit();
         if(!empty($data['market_id'])){
             $market_name_list = array();
             $this->db->select('*');
@@ -9110,7 +9092,6 @@ class Dashboard_model extends CI_Model {
                 $this->db->where_in('market_id', $data['market_id']);
             }
             $formfield_options = $this->db->get()->result_array();
-            // print_r($this->db->last_query());exit();
             foreach ($formfield_options as $option) {
                 $form_filed_id = $option['market_id'];
                 $form_filed_name = $option['name'];	
@@ -9125,14 +9106,14 @@ class Dashboard_model extends CI_Model {
         if(!empty($data['country_id'])) {
             $this->db->where('s11.country_id', $data['country_id']);
         }
-        // if(!empty($data['market_id'])) {
-        //     $this->db->where('s11.market_id', $data['market_id']);
-        // }
+        if(!empty($data['market_id'])) {
+            $this->db->where_in('s11.market_id', $data['market_id']);
+        }
         if(!empty($data['cluster_id'])) {
             $this->db->where('s11.cluster_id', $data['cluster_id']);
         }
         if(!empty($data['uai_id'])) {
-            $this->db->where('s11.uai_id', $data['uai_id']);
+            $this->db->where_in('s11.uai_id', $data['uai_id']);
         }
         if(!empty($data['sub_location_id'])) {
             $this->db->where('s11.sub_location_id', $data['sub_location_id']);
@@ -9141,12 +9122,10 @@ class Dashboard_model extends CI_Model {
             $this->db->where('DATE(s11.datetime) >=', $data['start_date']);
             $this->db->where('DATE(s11.datetime) <=', $data['end_date']);
         }
-        $this->db->where_in('s11.pa_verified_status', [1,2]);
-        $this->db->where('s11.status', 1);             
-        
+        $this->db->where('s11.pa_verified_status', 2);
+        $this->db->where('s11.status', 1);        
         $submited_data = $this->db->order_by('s11.id', 'DESC')->get()->result_array();
-        // print_r($this->db->last_query());
-        // exit();
+
         foreach ($formfield_options as $option) {
             $form_filed_name =$option['name'];
             // Get the current year and month
@@ -9178,30 +9157,24 @@ class Dashboard_model extends CI_Model {
                 // echo 'Week End: ' . $startDate->format('Y-m-d') . '<br>';
                 $startDate->modify('+1 day');
                 // $form_filed_name ='Week'.$i.'-'.date('M-Y', strtotime($loop_Start_date));
-                $weeknumber =date('W',strtotime($loop_Start_date));
+                $loop_end_datetime = $loop_end_date.' 23:59:59';
 
-                $i++; 
-            
+                $i++;             
                 $totalUpload =0;
                 $unique_user = array();
                 $unique_user_count=0;
                 foreach ($submited_data as $value) {
-
-                        if($option['market_id'] == $value['market_id'])
-                        {
-                            if($value['field_862'] != NULL)
-                            {
-                                if($weeknumber == date('W',strtotime($value['datetime']))){
-                                    $temp = $value['field_862'];
-                                    $totalUpload = $totalUpload + $temp ;
-                                    if (!in_array($value['user_id'] , $unique_user)) {
-                                        array_push($unique_user,$value['user_id']);
-                                    }
+                    if($option['market_id'] == $value['market_id']) {
+                        if($value['field_862'] != NULL) {
+                            if($value['datetime'] >= $loop_Start_date && $value['datetime'] <= $loop_end_datetime){
+                                $temp = $value['field_862'];
+                                $totalUpload = $totalUpload + $temp ;
+                                if (!in_array($value['user_id'] , $unique_user)) {
+                                    array_push($unique_user,$value['user_id']);
                                 }
                             }
-                            
-                        }
-                        
+                        }                        
+                    }                        
                 } 
                 $unique_user_count = count($unique_user);
                 if($unique_user_count !=0){
@@ -9209,14 +9182,13 @@ class Dashboard_model extends CI_Model {
                 }
                 array_push($data_array,$totalUpload);               
             }
-            array_push($cattle_volumes_date_graph_array, array(
-                    'name' => $form_filed_name,
-                    // 'color' => $color,
-                    'data' => $data_array
-                ));
+            array_push($cattle_volumes_date_graph_array, array('name' => $form_filed_name, 'data' => $data_array
+                // 'color' => $color,
+            ));
 		}
 		return $cattle_volumes_date_graph_array;
 	}
+
     public function goats_volumes_date_graph_array($data){
 		$goats_volumes_date_graph_array = array();
         // print_r($data['market_id']);exit();
@@ -9244,23 +9216,23 @@ class Dashboard_model extends CI_Model {
         if(!empty($data['country_id'])) {
             $this->db->where('s11.country_id', $data['country_id']);
         }
-        // if(!empty($data['market_id'])) {
-        //     $this->db->where('s11.market_id', $data['market_id']);
-        // }
+        if(!empty($data['market_id'])) {
+            $this->db->where_in('s11.market_id', $data['market_id']);
+        }
         if(!empty($data['cluster_id'])) {
             $this->db->where('s11.cluster_id', $data['cluster_id']);
         }
         if(!empty($data['uai_id'])) {
-            $this->db->where('s11.uai_id', $data['uai_id']);
+            $this->db->where_in('s11.uai_id', $data['uai_id']);
         }
         // if(!empty($data['sub_location_id'])) {
         //     $this->db->where('s11.sub_location_id', $data['sub_location_id']);
         // }
-        // if(!empty($data['start_date']) && !empty($data['end_date'])){
-        //     $this->db->where('DATE(s11.datetime) >=', $data['start_date']);
-        //     $this->db->where('DATE(s11.datetime) <=', $data['end_date']);
-        // }
-        $this->db->where_in('s11.pa_verified_status', [1,2]);
+        if(!empty($data['start_date']) && !empty($data['end_date'])){
+            $this->db->where('DATE(s11.datetime) >=', $data['start_date']);
+            $this->db->where('DATE(s11.datetime) <=', $data['end_date']);
+        }
+        $this->db->where('s11.pa_verified_status', 2);
         $this->db->where('s11.status', 1);             
         
         $submited_data = $this->db->order_by('s11.id', 'DESC')->get()->result_array();
@@ -9297,7 +9269,7 @@ class Dashboard_model extends CI_Model {
                 // echo 'Week End: ' . $startDate->format('Y-m-d') . '<br>';
                 $startDate->modify('+1 day');
                 // $form_filed_name ='Week'.$i.'-'.date('M-Y', strtotime($loop_Start_date));
-                $weeknumber =date('W',strtotime($loop_Start_date));
+                $loop_end_datetime = $loop_end_date.' 23:59:59';
 
                 $i++; 
             
@@ -9310,7 +9282,7 @@ class Dashboard_model extends CI_Model {
                     {
                         if($value['field_863'] != NULL)
                         {
-                            if($weeknumber == date('W',strtotime($value['datetime']))){
+                            if($value['datetime'] >= $loop_Start_date && $value['datetime'] <= $loop_end_datetime){
                                 $temp = $value['field_863'];
                                 $totalUpload = $totalUpload + $temp ;
                                 if (!in_array($value['user_id'] , $unique_user)) {
@@ -9362,14 +9334,14 @@ class Dashboard_model extends CI_Model {
         if(!empty($data['country_id'])) {
             $this->db->where('s11.country_id', $data['country_id']);
         }
-        // if(!empty($data['market_id'])) {
-        //     $this->db->where('s11.market_id', $data['market_id']);
-        // }
+        if(!empty($data['market_id'])) {
+            $this->db->where_in('s11.market_id', $data['market_id']);
+        }
         if(!empty($data['cluster_id'])) {
             $this->db->where('s11.cluster_id', $data['cluster_id']);
         }
         if(!empty($data['uai_id'])) {
-            $this->db->where('s11.uai_id', $data['uai_id']);
+            $this->db->where_in('s11.uai_id', $data['uai_id']);
         }
         if(!empty($data['sub_location_id'])) {
             $this->db->where('s11.sub_location_id', $data['sub_location_id']);
@@ -9378,7 +9350,7 @@ class Dashboard_model extends CI_Model {
             $this->db->where('DATE(s11.datetime) >=', $data['start_date']);
             $this->db->where('DATE(s11.datetime) <=', $data['end_date']);
         }
-        $this->db->where_in('s11.pa_verified_status', [1,2]);
+        $this->db->where('s11.pa_verified_status', 2);
         $this->db->where('s11.status', 1);             
         
         $submited_data = $this->db->order_by('s11.id', 'DESC')->get()->result_array();
@@ -9415,7 +9387,7 @@ class Dashboard_model extends CI_Model {
                 // echo 'Week End: ' . $startDate->format('Y-m-d') . '<br>';
                 $startDate->modify('+1 day');
                 // $form_filed_name ='Week'.$i.'-'.date('M-Y', strtotime($loop_Start_date));
-                $weeknumber =date('W',strtotime($loop_Start_date));
+                $loop_end_datetime = $loop_end_date.' 23:59:59';
 
                 $i++;             
                 $totalUpload =0;
@@ -9427,7 +9399,7 @@ class Dashboard_model extends CI_Model {
                     {
                         if($value['field_864'] != NULL)
                         {
-                            if($weeknumber == date('W',strtotime($value['datetime']))){
+                            if($value['datetime'] >= $loop_Start_date && $value['datetime'] <= $loop_end_datetime){
                                 $temp = $value['field_864'];
                                 $totalUpload = $totalUpload + $temp ;
                                 if (!in_array($value['user_id'] , $unique_user)) {
@@ -9455,19 +9427,14 @@ class Dashboard_model extends CI_Model {
 
     public function camel_final_price_date_graph_array($data){
 		$camel_final_price_date_graph_array = array();
-        // print_r($data['market_id']);exit();
         if(!empty($data['market_id'])){
             $market_name_list = array();
-            $this->db->select('*');
-            $this->db->from('lkp_market');
-            $this->db->where('status', 1);
+            $this->db->select('*')->from('lkp_market')->where('status', 1);
             if(!empty($data['market_id'])) {
                 $this->db->where_in('market_id', $data['market_id']);
             }
             $formfield_options = $this->db->get()->result_array();
-            // print_r($this->db->last_query());exit();
             foreach ($formfield_options as $option) {
-                $form_filed_id = $option['market_id'];
                 $form_filed_name = $option['name'];	
                 array_push($market_name_list,$form_filed_name);
             }
@@ -9487,7 +9454,7 @@ class Dashboard_model extends CI_Model {
             $this->db->where('s5.cluster_id', $data['cluster_id']);
         }
         if(!empty($data['uai_id'])) {
-            $this->db->where('s5.uai_id', $data['uai_id']);
+            $this->db->where_in('s5.uai_id', $data['uai_id']);
         }
         if(!empty($data['sub_location_id'])) {
             $this->db->where('s5.sub_location_id', $data['sub_location_id']);
@@ -9496,105 +9463,88 @@ class Dashboard_model extends CI_Model {
             $this->db->where('DATE(s5.datetime) >=', $data['start_date']);
             $this->db->where('DATE(s5.datetime) <=', $data['end_date']);
         }
-        $this->db->where_in('s5.pa_verified_status', [1,2]);
+        $this->db->where('s5.pa_verified_status', 2);
         $this->db->where('s5.status', 1); 
         $submited_data = $this->db->order_by('s5.id', 'DESC')->get()->result_array();
-        // print_r($this->db->last_query());
-        // exit();
-        foreach ($formfield_options as $option) {
-        
-            
-                $form_filed_name =$option['name'];
-                    // Get the current year and month
-                    $currentYear = date('Y');
-                    $currentMonth = date('m');
-                    // Get the first day of the current month
-                    if(!empty($data['timeline_id'])){
-                        $firstDayOfMonth = date('Y-m-01', strtotime($data['timeline_id']."-01"));
-                    }else{
-                        $firstDayOfMonth = date('Y-m-01', strtotime("$currentYear-$currentMonth-01"));
-                    }                
-                    // Get the last day of the current month
-                    $lastDayOfMonth = date('Y-m-t', strtotime($firstDayOfMonth));
-                    // Convert the first and last day of the month to DateTime objects
-                    $startDate = new DateTime($firstDayOfMonth);
-                    $endDate = new DateTime($lastDayOfMonth);
-                    
-                    $i=1;
-                    $data_array= array();
-                    while ($startDate <= $endDate) {
-                        // Output the week's start and end dates
-                        $loop_Start_date =$startDate->format('Y-m-d');
-                        // echo 'Week Start: ' . $startDate->format('Y-m-d') . '<br>';
-                        $startDate->modify('+6 days');
-                        $loop_end_date =$startDate->format('Y-m-d');
-                        // echo 'Week End: ' . $startDate->format('Y-m-d') . '<br>';
-                        $startDate->modify('+1 day');
-                        // $form_filed_name ='Week'.$i.'-'.date('M-Y', strtotime($loop_Start_date));
-                        $weeknumber =date('W',strtotime($loop_Start_date));
 
-                        $i++; 
-                        
-                        $form_filed_id = $i;
-                        $totalUpload =0;
-                        $loopCount =0;
-                        // $unique_user = array();
-                        // $unique_user_count=0;
-                        foreach ($submited_data as $value) {
-                        
-                            if($option['market_id'] == $value['market_id'])
-                            {
-                                if($value['field_743'] != NULL)
-                                {
-                                    // if(date('m',strtotime($loop_Start_date)) == date('m',strtotime($value['datetime']))){
-                                        if($weeknumber == date('W',strtotime($value['datetime']))){
-                                            $temp = $value['field_743'];
-                                            $totalUpload = $totalUpload + $temp ;
-                                            // if (!in_array($value['user_id'] , $unique_user)) {
-                                            //     array_push($unique_user,$value['user_id']);
-                                            // }
-                                            $loopCount++;
-                                        }
+        foreach ($formfield_options as $option) {
+            $form_filed_name =$option['name'];
+            // Get the current year and month
+            $currentYear = date('Y');
+            $currentMonth = date('m');
+            // Get the first day of the current month
+            if(!empty($data['timeline_id'])){
+                $firstDayOfMonth = date('Y-m-01', strtotime($data['timeline_id']."-01"));
+            }else{
+                $firstDayOfMonth = date('Y-m-01', strtotime("$currentYear-$currentMonth-01"));
+            }                
+            // Get the last day of the current month
+            $lastDayOfMonth = date('Y-m-t', strtotime($firstDayOfMonth));
+            // Convert the first and last day of the month to DateTime objects
+            $startDate = new DateTime($firstDayOfMonth);
+            $endDate = new DateTime($lastDayOfMonth);
+                    
+            $i=1;
+            $data_array= array();
+            while ($startDate <= $endDate) {
+                // Output the week's start and end dates
+                $loop_Start_date =$startDate->format('Y-m-d');
+                // echo 'Week Start: ' . $startDate->format('Y-m-d') . '<br>';
+                $startDate->modify('+6 days');
+                $loop_end_date =$startDate->format('Y-m-d');
+                // echo 'Week End: ' . $startDate->format('Y-m-d') . '<br>';
+                $startDate->modify('+1 day');
+                // $form_filed_name ='Week'.$i.'-'.date('M-Y', strtotime($loop_Start_date));
+                $loop_end_datetime = $loop_end_date.' 23:59:59';
+
+                $i++;                 
+                $form_filed_id = $i;
+                $totalUpload =0;
+                $loopCount =0;
+                // $unique_user = array();
+                // $unique_user_count=0;
+                foreach ($submited_data as $value) {
+                    if($option['market_id'] == $value['market_id']) {
+                        if($value['field_743'] != NULL && $value['field_743'] >= 0){
+                            // if(date('m',strtotime($loop_Start_date)) == date('m',strtotime($value['datetime']))){
+                                if($value['datetime'] >= $loop_Start_date && $value['datetime'] <= $loop_end_datetime){
+                                    $temp = $value['field_743'];
+                                    $totalUpload = $totalUpload + $temp ;
+                                    // if (!in_array($value['user_id'] , $unique_user)) {
+                                    //     array_push($unique_user,$value['user_id']);
                                     // }
+                                    $loopCount++;
                                 }
-                            }
-                            
+                            // }
                         }
-                        // $unique_user_count = count($unique_user);
-                        // if($unique_user_count !=0){
-                        //     $totalUpload = round($totalUpload/$unique_user_count,0);
-                        // }
-                        if($loopCount !=0){
-                            $totalUpload = round($totalUpload/$loopCount,0);
-                        }
-                        array_push($data_array,$totalUpload); 
-                    } 
-                array_push($camel_final_price_date_graph_array, array(
-                    'name' => $form_filed_name,
-                    // 'color' => $color,
-                    'data' => $data_array
-                ));                
-           
-            
+                    }
+                }
+                // $unique_user_count = count($unique_user);
+                // if($unique_user_count !=0){
+                //     $totalUpload = round($totalUpload/$unique_user_count,0);
+                // }
+                if($loopCount !=0){
+                    $totalUpload = round($totalUpload/$loopCount,0);
+                }
+                array_push($data_array,$totalUpload); 
+            } 
+            array_push($camel_final_price_date_graph_array, array('name' => $form_filed_name, 'data' => $data_array
+                // 'color' => $color,
+            ));
 		}
 		return $camel_final_price_date_graph_array;
 	}
 
     public function cattle_final_price_date_graph_array($data){
 		$cattle_final_price_date_graph_array = array();
-        // print_r($data['market_id']);exit();
         if(!empty($data['market_id'])){
             $market_name_list = array();
-            $this->db->select('*');
-            $this->db->from('lkp_market');
-            $this->db->where('status', 1);
+            $this->db->select('*')->from('lkp_market')->where('status', 1);
             if(!empty($data['market_id'])) {
                 $this->db->where_in('market_id', $data['market_id']);
             }
             $formfield_options = $this->db->get()->result_array();
-            // print_r($this->db->last_query());exit();
             foreach ($formfield_options as $option) {
-                $form_filed_id = $option['market_id'];
                 $form_filed_name = $option['name'];	
                 array_push($market_name_list,$form_filed_name);
             }
@@ -9614,7 +9564,7 @@ class Dashboard_model extends CI_Model {
             $this->db->where('s5.cluster_id', $data['cluster_id']);
         }
         if(!empty($data['uai_id'])) {
-            $this->db->where('s5.uai_id', $data['uai_id']);
+            $this->db->where_in('s5.uai_id', $data['uai_id']);
         }
         if(!empty($data['sub_location_id'])) {
             $this->db->where('s5.sub_location_id', $data['sub_location_id']);
@@ -9623,14 +9573,13 @@ class Dashboard_model extends CI_Model {
             $this->db->where('DATE(s5.datetime) >=', $data['start_date']);
             $this->db->where('DATE(s5.datetime) <=', $data['end_date']);
         }
-        $this->db->where_in('s5.pa_verified_status', [1,2]);
+        $this->db->where('s5.pa_verified_status', 2);
         $this->db->where('s5.status', 1); 
         $submited_data = $this->db->order_by('s5.id', 'DESC')->get()->result_array();
-        // print_r($this->db->last_query());
-        // exit();
+        
         foreach ($formfield_options as $option) {
             $form_filed_name =$option['name'];
-        // Get the current year and month
+            // Get the current year and month
             $currentYear = date('Y');
             $currentMonth = date('m');
 
@@ -9659,7 +9608,7 @@ class Dashboard_model extends CI_Model {
                 // echo 'Week End: ' . $startDate->format('Y-m-d') . '<br>';
                 $startDate->modify('+1 day');
                 // $form_filed_name ='Week'.$i.'-'.date('M-Y', strtotime($loop_Start_date));
-                $weeknumber =date('W',strtotime($loop_Start_date));
+                $loop_end_datetime = $loop_end_date.' 23:59:59';
 
                 $i++; 
                 
@@ -9672,9 +9621,9 @@ class Dashboard_model extends CI_Model {
 
                     if($option['market_id'] == $value['market_id'])
                     {
-                        if($value['field_748'] != NULL)
+                        if($value['field_748'] != NULL && $value['field_748'] >= 0)
                         {
-                            if($weeknumber == date('W',strtotime($value['datetime']))){
+                            if($value['datetime'] >= $loop_Start_date && $value['datetime'] <= $loop_end_datetime){
                                 // if(date('m',strtotime($loop_Start_date)) == date('m',strtotime($value['datetime']))){
                                     $temp = $value['field_748'];
                                     $totalUpload = $totalUpload + $temp ;
@@ -9687,9 +9636,7 @@ class Dashboard_model extends CI_Model {
                         }
                         
                     }
-                } 
-                // print_r($totalUpload);
-                // print_r('pre');
+                }
                 // $unique_user_count = count($unique_user);
                 // if($unique_user_count !=0){
                 //     $totalUpload = round($totalUpload/$unique_user_count,0);
@@ -9697,15 +9644,11 @@ class Dashboard_model extends CI_Model {
                 if($loopCount !=0){
                     $totalUpload = round($totalUpload/$loopCount,0);
                 }
-                // print_r($unique_user_count);
-                // print_r('pre');
                 array_push($data_array,$totalUpload);               
             }
-            array_push($cattle_final_price_date_graph_array, array(
-                    'name' => $form_filed_name,
+            array_push($cattle_final_price_date_graph_array, array('name' => $form_filed_name, 'data' => $data_array
                     // 'color' => $color,
-                    'data' => $data_array
-                ));
+            ));
 		}
 		return $cattle_final_price_date_graph_array;
 	}
@@ -9744,7 +9687,7 @@ class Dashboard_model extends CI_Model {
             $this->db->where('s5.cluster_id', $data['cluster_id']);
         }
         if(!empty($data['uai_id'])) {
-            $this->db->where('s5.uai_id', $data['uai_id']);
+            $this->db->where_in('s5.uai_id', $data['uai_id']);
         }
         if(!empty($data['sub_location_id'])) {
             $this->db->where('s5.sub_location_id', $data['sub_location_id']);
@@ -9753,7 +9696,7 @@ class Dashboard_model extends CI_Model {
             $this->db->where('DATE(s5.datetime) >=', $data['start_date']);
             $this->db->where('DATE(s5.datetime) <=', $data['end_date']);
         }
-        $this->db->where_in('s5.pa_verified_status', [1,2]);
+        $this->db->where('s5.pa_verified_status', 2);
         $this->db->where('s5.status', 1); 
         $submited_data = $this->db->order_by('s5.id', 'DESC')->get()->result_array();
         // print_r($this->db->last_query());
@@ -9788,7 +9731,7 @@ class Dashboard_model extends CI_Model {
                 // echo 'Week End: ' . $startDate->format('Y-m-d') . '<br>';
                 $startDate->modify('+1 day');
                 // $form_filed_name ='Week'.$i.'-'.date('M-Y', strtotime($loop_Start_date));
-                $weeknumber =date('W',strtotime($loop_Start_date));
+                $loop_end_datetime = $loop_end_date.' 23:59:59';
 
                 $i++; 
                 
@@ -9800,17 +9743,17 @@ class Dashboard_model extends CI_Model {
 
                     if($option['market_id'] == $value['market_id'])
                     {
-                        if($value['field_753'] != NULL)
+                        if($value['field_753'] != NULL && $value['field_753'] >= 0)
                         {
-                            if($weeknumber == date('W',strtotime($value['datetime']))){
+                            if($value['datetime'] >= $loop_Start_date && $value['datetime'] <= $loop_end_datetime){
                                 $temp = $value['field_753'];
                                 $totalUpload = $totalUpload + $temp ;
                                 $loopCount++;
                             }
                         }
-                        
+
                     }
-                } 
+                }
                 if($loopCount !=0){
                     $totalUpload = round($totalUpload/$loopCount,0);
                 }
@@ -9859,7 +9802,7 @@ class Dashboard_model extends CI_Model {
             $this->db->where('s5.cluster_id', $data['cluster_id']);
         }
         if(!empty($data['uai_id'])) {
-            $this->db->where('s5.uai_id', $data['uai_id']);
+            $this->db->where_in('s5.uai_id', $data['uai_id']);
         }
         if(!empty($data['sub_location_id'])) {
             $this->db->where('s5.sub_location_id', $data['sub_location_id']);
@@ -9868,7 +9811,7 @@ class Dashboard_model extends CI_Model {
             $this->db->where('DATE(s5.datetime) >=', $data['start_date']);
             $this->db->where('DATE(s5.datetime) <=', $data['end_date']);
         }
-        $this->db->where_in('s5.pa_verified_status', [1,2]);
+        $this->db->where('s5.pa_verified_status', 2);
         $this->db->where('s5.status', 1); 
         $submited_data = $this->db->order_by('s5.id', 'DESC')->get()->result_array();
         // print_r($this->db->last_query());
@@ -9904,7 +9847,7 @@ class Dashboard_model extends CI_Model {
                 // echo 'Week End: ' . $startDate->format('Y-m-d') . '<br>';
                 $startDate->modify('+1 day');
                 // $form_filed_name ='Week'.$i.'-'.date('M-Y', strtotime($loop_Start_date));
-                $weeknumber =date('W',strtotime($loop_Start_date));
+                $loop_end_datetime = $loop_end_date.' 23:59:59';
 
                 $i++; 
                 
@@ -9924,17 +9867,17 @@ class Dashboard_model extends CI_Model {
 
                     if($option['market_id'] == $value['market_id'])
                     {
-                        if($value['field_758'] != NULL)
+                        if($value['field_758'] != NULL && $value['field_758'] >= 0)
                         {
-                            if($weeknumber == date('W',strtotime($value['datetime']))){
+                            if($value['datetime'] >= $loop_Start_date && $value['datetime'] <= $loop_end_datetime){
                                 $temp = $value['field_758'];
                                 $totalUpload = $totalUpload + $temp ;
                                 $loopCount++;
                             }
                         }
-                        
+
                     }
-                } 
+                }
                 if($loopCount !=0){
                     $totalUpload = round($totalUpload/$loopCount,0);
                 }
@@ -9976,9 +9919,18 @@ class Dashboard_model extends CI_Model {
         if(!empty($data['country_id'])) {
             $this->db->where('s7.country_id', $data['country_id']);
         }
-        $this->db->where_in('s7.pa_verified_status', [1,2]);
-        $this->db->where('s7.status', 1); 
-       
+        if(!empty($data['market_id'])) {
+            $this->db->where_in('s7.market_id', $data['market_id']);
+        }
+        if(!empty($data['uai_id'])) {
+            $this->db->where_in('s7.uai_id', $data['uai_id']);
+        }
+        if(!empty($data['start_date']) && !empty($data['end_date'])){
+            $this->db->where('DATE(s7.datetime) >=', $data['start_date']);
+            $this->db->where('DATE(s7.datetime) <=', $data['end_date']);
+        }
+        $this->db->where('s7.pa_verified_status', 2);
+        $this->db->where('s7.status', 1);
        $submited_data = $this->db->order_by('s7.user_id', 'DESC')->get()->result_array();
         // print_r($this->db->last_query());
         // exit();
@@ -9992,13 +9944,13 @@ class Dashboard_model extends CI_Model {
                         $firstDayOfMonth = date('Y-m-01', strtotime($data['timeline_id']."-01"));
                     }else{
                         $firstDayOfMonth = date('Y-m-01', strtotime("$currentYear-$currentMonth-01"));
-                    }                
+                    }
                     // Get the last day of the current month
                     $lastDayOfMonth = date('Y-m-t', strtotime($firstDayOfMonth));
                     // Convert the first and last day of the month to DateTime objects
                     $startDate = new DateTime($firstDayOfMonth);
                     $endDate = new DateTime($lastDayOfMonth);
-                    
+
                     $i=1;
                     $data_array= array();
                     while ($startDate <= $endDate) {
@@ -10010,19 +9962,19 @@ class Dashboard_model extends CI_Model {
                         // echo 'Week End: ' . $startDate->format('Y-m-d') . '<br>';
                         $startDate->modify('+1 day');
                         // $form_filed_name ='Week'.$i.'-'.date('M-Y', strtotime($loop_Start_date));
-                        $weeknumber =date('W',strtotime($loop_Start_date));
-                        $i++;                         
+                        $loop_end_datetime = $loop_end_date.' 23:59:59';
+                        $i++;
                         $form_filed_id = $i;
                         $totalUpload =0;
                         $loop_count =0;
                         $unique_user = array();
                         $unique_user_count=0;
-                        foreach ($submited_data as $value) {                        
+                        foreach ($submited_data as $value) {
                             if($option['market_id'] == $value['market_id'])
                             {
-                                if($value['field_580'] != NULL)
+                                if($value['field_580'] != NULL && $value['field_580'] >= 0)
                                 {
-                                    if($weeknumber == date('W',strtotime($value['datetime']))){
+                                    if($value['datetime'] >= $loop_Start_date && $value['datetime'] <= $loop_end_datetime){
                                         $temp = $value['field_580'];
                                         $totalUpload = $totalUpload + $temp ; 
                                         $loop_count++;  
@@ -10033,12 +9985,17 @@ class Dashboard_model extends CI_Model {
                                 }
                             }                            
                         }
-                        $unique_user_count = count($unique_user);
-                        if($unique_user_count !=0){
-                            $totalUpload = round($totalUpload/$unique_user_count,0);
+                        // averaging by unique_user_count is wrong here - a user can submit more than one price
+                        // in the same week, so this understates the true average; average by record count instead
+                        // $unique_user_count = count($unique_user);
+                        // if($unique_user_count !=0){
+                        //     $totalUpload = round($totalUpload/$unique_user_count,0);
+                        // }
+                        if($loop_count !=0){
+                            $totalUpload = round($totalUpload/$loop_count,0);
                         }
-                        array_push($data_array,$totalUpload); 
-                    } 
+                        array_push($data_array,$totalUpload);
+                    }
                 array_push($camel_index_date_graph_array, array(
                     'name' => $form_filed_name,
                     // 'color' => $color,
@@ -10050,7 +10007,6 @@ class Dashboard_model extends CI_Model {
 
     public function cattle_index_date_graph_array($data){
 		$cattle_index_date_graph_array = array();
-        // print_r($data['market_id']);exit();
         if(!empty($data['market_id'])){
             $market_name_list = array();
             $this->db->select('*');
@@ -10063,10 +10019,10 @@ class Dashboard_model extends CI_Model {
             // print_r($this->db->last_query());exit();
             foreach ($formfield_options as $option) {
                 $form_filed_id = $option['market_id'];
-                $form_filed_name = $option['name'];	
+                $form_filed_name = $option['name'];
                 array_push($market_name_list,$form_filed_name);
             }
-        }        
+        }
         // Get Survey submited Data
         $this->db->select('s7.*');
         $this->db->from('survey7 as s7');
@@ -10074,12 +10030,20 @@ class Dashboard_model extends CI_Model {
         if(!empty($data['country_id'])) {
             $this->db->where('s7.country_id', $data['country_id']);
         }
-        $this->db->where_in('s7.pa_verified_status', [1,2]);
-        $this->db->where('s7.status', 1); 
-       
-       $submited_data = $this->db->order_by('s7.user_id', 'DESC')->get()->result_array();
-        // print_r($this->db->last_query());
-        // exit();
+        if(!empty($data['market_id'])) {
+            $this->db->where_in('s7.market_id', $data['market_id']);
+        }
+        if(!empty($data['uai_id'])) {
+            $this->db->where_in('s7.uai_id', $data['uai_id']);
+        }
+        if(!empty($data['start_date']) && !empty($data['end_date'])){
+            $this->db->where('DATE(s7.datetime) >=', $data['start_date']);
+            $this->db->where('DATE(s7.datetime) <=', $data['end_date']);
+        }
+        $this->db->where('s7.pa_verified_status', 2);
+        $this->db->where('s7.status', 1);
+        $submited_data = $this->db->order_by('s7.user_id', 'DESC')->get()->result_array();
+        
         foreach ($formfield_options as $option) {
                 $form_filed_name =$option['name'];
                     // Get the current year and month
@@ -10108,7 +10072,7 @@ class Dashboard_model extends CI_Model {
                         // echo 'Week End: ' . $startDate->format('Y-m-d') . '<br>';
                         $startDate->modify('+1 day');
                         // $form_filed_name ='Week'.$i.'-'.date('M-Y', strtotime($loop_Start_date));
-                        $weeknumber =date('W',strtotime($loop_Start_date));
+                        $loop_end_datetime = $loop_end_date.' 23:59:59';
                         $i++;                         
                         $form_filed_id = $i;
                         $totalUpload =0;
@@ -10118,9 +10082,10 @@ class Dashboard_model extends CI_Model {
                         foreach ($submited_data as $value) {                        
                             if($option['market_id'] == $value['market_id'])
                             {
-                                if($value['field_581'] != NULL)
+                                if($value['field_581'] != NULL && $value['field_581'] >= 0)
                                 {
-                                    if($weeknumber == date('W',strtotime($value['datetime']))){
+                                    if($value['datetime'] >= $loop_Start_date && $value['datetime'] <= $loop_end_datetime){
+                                        // echo $value['data_id']."=".$value['field_581']."-----";
                                         $temp = $value['field_581'];
                                         $totalUpload = $totalUpload + $temp ; 
                                         $loop_count++;  
@@ -10131,16 +10096,19 @@ class Dashboard_model extends CI_Model {
                                 }
                             }                            
                         }
-                        $unique_user_count = count($unique_user);
-                        if($unique_user_count !=0){
-                            $totalUpload = round($totalUpload/$unique_user_count,0);
+                        // averaging by unique_user_count is wrong here - a user can submit more than one price
+                        // in the same week, so this understates the true average; average by record count instead
+                        // $unique_user_count = count($unique_user);
+                        // if($unique_user_count !=0){
+                        //     $totalUpload = round($totalUpload/$unique_user_count,0);
+                        // }
+                        if($loop_count !=0){
+                            $totalUpload = round($totalUpload/$loop_count,0);
                         }
-                        array_push($data_array,$totalUpload); 
-                    } 
-                array_push($cattle_index_date_graph_array, array(
-                    'name' => $form_filed_name,
-                    // 'color' => $color,
-                    'data' => $data_array
+                        array_push($data_array,$totalUpload);
+                    }
+                array_push($cattle_index_date_graph_array, array('name' => $form_filed_name, 'data' => $data_array
+                    // 'color' => $color,                    
                 )); 
 		}
 		return $cattle_index_date_graph_array;
@@ -10161,10 +10129,10 @@ class Dashboard_model extends CI_Model {
             // print_r($this->db->last_query());exit();
             foreach ($formfield_options as $option) {
                 $form_filed_id = $option['market_id'];
-                $form_filed_name = $option['name'];	
+                $form_filed_name = $option['name'];
                 array_push($market_name_list,$form_filed_name);
             }
-        }        
+        }
         // Get Survey submited Data
         $this->db->select('s7.*');
         $this->db->from('survey7 as s7');
@@ -10172,9 +10140,19 @@ class Dashboard_model extends CI_Model {
         if(!empty($data['country_id'])) {
             $this->db->where('s7.country_id', $data['country_id']);
         }
-        $this->db->where_in('s7.pa_verified_status', [1,2]);
-        $this->db->where('s7.status', 1); 
-       
+        if(!empty($data['market_id'])) {
+            $this->db->where_in('s7.market_id', $data['market_id']);
+        }
+        if(!empty($data['uai_id'])) {
+            $this->db->where_in('s7.uai_id', $data['uai_id']);
+        }
+        if(!empty($data['start_date']) && !empty($data['end_date'])){
+            $this->db->where('DATE(s7.datetime) >=', $data['start_date']);
+            $this->db->where('DATE(s7.datetime) <=', $data['end_date']);
+        }
+        $this->db->where('s7.pa_verified_status', 2);
+        $this->db->where('s7.status', 1);
+
        $submited_data = $this->db->order_by('s7.user_id', 'DESC')->get()->result_array();
         // print_r($this->db->last_query());
         // exit();
@@ -10206,7 +10184,7 @@ class Dashboard_model extends CI_Model {
                         // echo 'Week End: ' . $startDate->format('Y-m-d') . '<br>';
                         $startDate->modify('+1 day');
                         // $form_filed_name ='Week'.$i.'-'.date('M-Y', strtotime($loop_Start_date));
-                        $weeknumber =date('W',strtotime($loop_Start_date));
+                        $loop_end_datetime = $loop_end_date.' 23:59:59';
                         $i++;                         
                         $form_filed_id = $i;
                         $totalUpload =0;
@@ -10216,9 +10194,9 @@ class Dashboard_model extends CI_Model {
                         foreach ($submited_data as $value) {                        
                             if($option['market_id'] == $value['market_id'])
                             {
-                                if($value['field_582'] != NULL)
+                                if($value['field_582'] != NULL && $value['field_582'] >= 0)
                                 {
-                                    if($weeknumber == date('W',strtotime($value['datetime']))){
+                                    if($value['datetime'] >= $loop_Start_date && $value['datetime'] <= $loop_end_datetime){
                                         $temp = $value['field_582'];
                                         $totalUpload = $totalUpload + $temp ; 
                                         $loop_count++;  
@@ -10229,12 +10207,17 @@ class Dashboard_model extends CI_Model {
                                 }
                             }                            
                         }
-                        $unique_user_count = count($unique_user);
-                        if($unique_user_count !=0){
-                            $totalUpload = round($totalUpload/$unique_user_count,0);
+                        // averaging by unique_user_count is wrong here - a user can submit more than one price
+                        // in the same week, so this understates the true average; average by record count instead
+                        // $unique_user_count = count($unique_user);
+                        // if($unique_user_count !=0){
+                        //     $totalUpload = round($totalUpload/$unique_user_count,0);
+                        // }
+                        if($loop_count !=0){
+                            $totalUpload = round($totalUpload/$loop_count,0);
                         }
-                        array_push($data_array,$totalUpload); 
-                    } 
+                        array_push($data_array,$totalUpload);
+                    }
                 array_push($maize_index_date_graph_array, array(
                     'name' => $form_filed_name,
                     // 'color' => $color,
@@ -10258,10 +10241,10 @@ class Dashboard_model extends CI_Model {
             // print_r($this->db->last_query());exit();
             foreach ($formfield_options as $option) {
                 $form_filed_id = $option['market_id'];
-                $form_filed_name = $option['name'];	
+                $form_filed_name = $option['name'];
                 array_push($market_name_list,$form_filed_name);
             }
-        }        
+        }
         // Get Survey submited Data
         $this->db->select('s7.*');
         $this->db->from('survey7 as s7');
@@ -10269,9 +10252,19 @@ class Dashboard_model extends CI_Model {
         if(!empty($data['country_id'])) {
             $this->db->where('s7.country_id', $data['country_id']);
         }
-        $this->db->where_in('s7.pa_verified_status', [1,2]);
-        $this->db->where('s7.status', 1); 
-       
+        if(!empty($data['market_id'])) {
+            $this->db->where_in('s7.market_id', $data['market_id']);
+        }
+        if(!empty($data['uai_id'])) {
+            $this->db->where_in('s7.uai_id', $data['uai_id']);
+        }
+        if(!empty($data['start_date']) && !empty($data['end_date'])){
+            $this->db->where('DATE(s7.datetime) >=', $data['start_date']);
+            $this->db->where('DATE(s7.datetime) <=', $data['end_date']);
+        }
+        $this->db->where('s7.pa_verified_status', 2);
+        $this->db->where('s7.status', 1);
+
        $submited_data = $this->db->order_by('s7.user_id', 'DESC')->get()->result_array();
         // print_r($this->db->last_query());
         // exit();
@@ -10303,7 +10296,7 @@ class Dashboard_model extends CI_Model {
                         // echo 'Week End: ' . $startDate->format('Y-m-d') . '<br>';
                         $startDate->modify('+1 day');
                         // $form_filed_name ='Week'.$i.'-'.date('M-Y', strtotime($loop_Start_date));
-                        $weeknumber =date('W',strtotime($loop_Start_date));
+                        $loop_end_datetime = $loop_end_date.' 23:59:59';
                         $i++;                         
                         $form_filed_id = $i;
                         $totalUpload =0;
@@ -10313,9 +10306,9 @@ class Dashboard_model extends CI_Model {
                         foreach ($submited_data as $value) {                        
                             if($option['market_id'] == $value['market_id'])
                             {
-                                if($value['field_588'] != NULL)
+                                if($value['field_588'] != NULL && $value['field_588'] >= 0)
                                 {
-                                    if($weeknumber == date('W',strtotime($value['datetime']))){
+                                    if($value['datetime'] >= $loop_Start_date && $value['datetime'] <= $loop_end_datetime){
                                         $temp = $value['field_588'];
                                         $totalUpload = $totalUpload + $temp ; 
                                         $loop_count++;  
@@ -10326,12 +10319,17 @@ class Dashboard_model extends CI_Model {
                                 }
                             }                            
                         }
-                        $unique_user_count = count($unique_user);
-                        if($unique_user_count !=0){
-                            $totalUpload = round($totalUpload/$unique_user_count,0);
+                        // averaging by unique_user_count is wrong here - a user can submit more than one price
+                        // in the same week, so this understates the true average; average by record count instead
+                        // $unique_user_count = count($unique_user);
+                        // if($unique_user_count !=0){
+                        //     $totalUpload = round($totalUpload/$unique_user_count,0);
+                        // }
+                        if($loop_count !=0){
+                            $totalUpload = round($totalUpload/$loop_count,0);
                         }
-                        array_push($data_array,$totalUpload); 
-                    } 
+                        array_push($data_array,$totalUpload);
+                    }
                 array_push($sugar_index_date_graph_array, array(
                     'name' => $form_filed_name,
                     // 'color' => $color,
@@ -10355,10 +10353,10 @@ class Dashboard_model extends CI_Model {
             // print_r($this->db->last_query());exit();
             foreach ($formfield_options as $option) {
                 $form_filed_id = $option['market_id'];
-                $form_filed_name = $option['name'];	
+                $form_filed_name = $option['name'];
                 array_push($market_name_list,$form_filed_name);
             }
-        }        
+        }
         // Get Survey submited Data
         $this->db->select('s7.*');
         $this->db->from('survey7 as s7');
@@ -10366,9 +10364,19 @@ class Dashboard_model extends CI_Model {
         if(!empty($data['country_id'])) {
             $this->db->where('s7.country_id', $data['country_id']);
         }
-        $this->db->where_in('s7.pa_verified_status', [1,2]);
-        $this->db->where('s7.status', 1); 
-       
+        if(!empty($data['market_id'])) {
+            $this->db->where_in('s7.market_id', $data['market_id']);
+        }
+        if(!empty($data['uai_id'])) {
+            $this->db->where_in('s7.uai_id', $data['uai_id']);
+        }
+        if(!empty($data['start_date']) && !empty($data['end_date'])){
+            $this->db->where('DATE(s7.datetime) >=', $data['start_date']);
+            $this->db->where('DATE(s7.datetime) <=', $data['end_date']);
+        }
+        $this->db->where('s7.pa_verified_status', 2);
+        $this->db->where('s7.status', 1);
+
        $submited_data = $this->db->order_by('s7.user_id', 'DESC')->get()->result_array();
         // print_r($this->db->last_query());
         // exit();
@@ -10400,7 +10408,7 @@ class Dashboard_model extends CI_Model {
                         // echo 'Week End: ' . $startDate->format('Y-m-d') . '<br>';
                         $startDate->modify('+1 day');
                         // $form_filed_name ='Week'.$i.'-'.date('M-Y', strtotime($loop_Start_date));
-                        $weeknumber =date('W',strtotime($loop_Start_date));
+                        $loop_end_datetime = $loop_end_date.' 23:59:59';
                         $i++;                         
                         $form_filed_id = $i;
                         $totalUpload =0;
@@ -10410,9 +10418,9 @@ class Dashboard_model extends CI_Model {
                         foreach ($submited_data as $value) {                        
                             if($option['market_id'] == $value['market_id'])
                             {
-                                if($value['field_589'] != NULL)
+                                if($value['field_589'] != NULL && $value['field_589'] >= 0)
                                 {
-                                    if($weeknumber == date('W',strtotime($value['datetime']))){
+                                    if($value['datetime'] >= $loop_Start_date && $value['datetime'] <= $loop_end_datetime){
                                         $temp = $value['field_589'];
                                         $totalUpload = $totalUpload + $temp ; 
                                         $loop_count++;  
@@ -10423,12 +10431,17 @@ class Dashboard_model extends CI_Model {
                                 }
                             }                            
                         }
-                        $unique_user_count = count($unique_user);
-                        if($unique_user_count !=0){
-                            $totalUpload = round($totalUpload/$unique_user_count,0);
+                        // averaging by unique_user_count is wrong here - a user can submit more than one price
+                        // in the same week, so this understates the true average; average by record count instead
+                        // $unique_user_count = count($unique_user);
+                        // if($unique_user_count !=0){
+                        //     $totalUpload = round($totalUpload/$unique_user_count,0);
+                        // }
+                        if($loop_count !=0){
+                            $totalUpload = round($totalUpload/$loop_count,0);
                         }
-                        array_push($data_array,$totalUpload); 
-                    } 
+                        array_push($data_array,$totalUpload);
+                    }
                 array_push($rice_index_date_graph_array, array(
                     'name' => $form_filed_name,
                     // 'color' => $color,
@@ -10447,7 +10460,17 @@ class Dashboard_model extends CI_Model {
         if(!empty($data['country_id'])) {
             $this->db->where('s5.country_id', $data['country_id']);
         }
-        $this->db->where_in('s5.pa_verified_status', [1,2]);
+        if(!empty($data['market_id'])) {
+            $this->db->where_in('s5.market_id', $data['market_id']);
+        }
+        if(!empty($data['uai_id'])) {
+            $this->db->where_in('s5.uai_id', $data['uai_id']);
+        }
+        if(!empty($data['start_date']) && !empty($data['end_date'])){
+            $this->db->where('DATE(s5.datetime) >=', $data['start_date']);
+            $this->db->where('DATE(s5.datetime) <=', $data['end_date']);
+        }
+        $this->db->where('s5.pa_verified_status', 2);
         $this->db->where('s5.status', 1); 
        
        $submited_data = $this->db->order_by('s5.user_id', 'DESC')->get()->result_array();
@@ -10490,10 +10513,10 @@ class Dashboard_model extends CI_Model {
                         }                
                     }
                 }
-                $unique_user_count = count($unique_user);
-                if($unique_user_count !=0){
-                    $camel_age = round($camel_age/$unique_user_count,0);
-                }
+                // $unique_user_count = count($unique_user);
+                // if($unique_user_count !=0){
+                //     $camel_age = round($camel_age/$unique_user_count,0);
+                // }
                 array_push($data_array,$camel_age);
             }
             array_push($camel_animal_trade_date_graph_array, array(
@@ -10514,7 +10537,17 @@ class Dashboard_model extends CI_Model {
         if(!empty($data['country_id'])) {
             $this->db->where('s5.country_id', $data['country_id']);
         }
-        $this->db->where_in('s5.pa_verified_status', [1,2]);
+        if(!empty($data['market_id'])) {
+            $this->db->where_in('s5.market_id', $data['market_id']);
+        }
+        if(!empty($data['uai_id'])) {
+            $this->db->where_in('s5.uai_id', $data['uai_id']);
+        }
+        if(!empty($data['start_date']) && !empty($data['end_date'])){
+            $this->db->where('DATE(s5.datetime) >=', $data['start_date']);
+            $this->db->where('DATE(s5.datetime) <=', $data['end_date']);
+        }
+        $this->db->where('s5.pa_verified_status', 2);
         $this->db->where('s5.status', 1); 
        
        $submited_data = $this->db->order_by('s5.user_id', 'DESC')->get()->result_array();
@@ -10557,10 +10590,10 @@ class Dashboard_model extends CI_Model {
                         }                
                     }
                 }
-                $unique_user_count = count($unique_user);
-                if($unique_user_count !=0){
-                    $cattel_age = round($cattel_age/$unique_user_count,0);
-                }
+                // $unique_user_count = count($unique_user);
+                // if($unique_user_count !=0){
+                //     $cattel_age = round($cattel_age/$unique_user_count,0);
+                // }
                 array_push($data_array,$cattel_age);
             }
             array_push($cattle_animal_trade_date_graph_array, array(
@@ -10573,7 +10606,8 @@ class Dashboard_model extends CI_Model {
 	}
 
     public function goats_animal_trade_date_graph_array($data){
-		$goats_animal_trade_date_graph_array = array();
+        $goats_animal_trade_date_graph_array = array();
+        
         // Get Survey submited Data
         $this->db->select('s5.*');
         $this->db->from('survey5 as s5');
@@ -10581,12 +10615,20 @@ class Dashboard_model extends CI_Model {
         if(!empty($data['country_id'])) {
             $this->db->where('s5.country_id', $data['country_id']);
         }
-        $this->db->where_in('s5.pa_verified_status', [1,2]);
-        $this->db->where('s5.status', 1); 
-       
-       $submited_data = $this->db->order_by('s5.user_id', 'DESC')->get()->result_array();
-        // print_r($this->db->last_query());
-        // exit();
+        if(!empty($data['market_id'])) {
+            $this->db->where_in('s5.market_id', $data['market_id']);
+        }
+        if(!empty($data['uai_id'])) {
+            $this->db->where_in('s5.uai_id', $data['uai_id']);
+        }
+        if(!empty($data['start_date']) && !empty($data['end_date'])){
+            $this->db->where('DATE(s5.datetime) >=', $data['start_date']);
+            $this->db->where('DATE(s5.datetime) <=', $data['end_date']);
+        }
+        $this->db->where('s5.pa_verified_status', 2);
+        $this->db->where('s5.status', 1);       
+        $submited_data = $this->db->order_by('s5.user_id', 'DESC')->get()->result_array();
+        
         $this->db->select('*');
         $this->db->from('lkp_sr_body_condition');
         $this->db->where('status', 1);
@@ -10599,8 +10641,7 @@ class Dashboard_model extends CI_Model {
         }
         $formfield_options = $this->db->get()->result_array();
         foreach ($formfield_options as $option) {
-            $form_filed_name = $option['name'];
-            
+            $form_filed_name = $option['name'];            
             $data_array= array();			
             foreach ($body_conditions as $bcvalue) {  
                 $goats_age=0;
@@ -10625,10 +10666,10 @@ class Dashboard_model extends CI_Model {
                         }                
                     }
                 }
-                $unique_user_count = count($unique_user);
-                if($unique_user_count !=0){
-                    $goats_age = round($goats_age/$unique_user_count,0);
-                }
+                // $unique_user_count = count($unique_user);
+                // if($unique_user_count !=0){
+                //     $goats_age = round($goats_age/$unique_user_count,0);
+                // }
                 array_push($data_array,$goats_age);
             }
             array_push($goats_animal_trade_date_graph_array, array(
@@ -10639,6 +10680,7 @@ class Dashboard_model extends CI_Model {
 		}
 		return $goats_animal_trade_date_graph_array;
 	}
+    
     public function sheep_animal_trade_date_graph_array($data){
 		$sheep_animal_trade_date_graph_array = array();
         // Get Survey submited Data
@@ -10648,7 +10690,17 @@ class Dashboard_model extends CI_Model {
         if(!empty($data['country_id'])) {
             $this->db->where('s5.country_id', $data['country_id']);
         }
-        $this->db->where_in('s5.pa_verified_status', [1,2]);
+        if(!empty($data['market_id'])) {
+            $this->db->where_in('s5.market_id', $data['market_id']);
+        }
+        if(!empty($data['uai_id'])) {
+            $this->db->where_in('s5.uai_id', $data['uai_id']);
+        }
+        if(!empty($data['start_date']) && !empty($data['end_date'])){
+            $this->db->where('DATE(s5.datetime) >=', $data['start_date']);
+            $this->db->where('DATE(s5.datetime) <=', $data['end_date']);
+        }
+        $this->db->where('s5.pa_verified_status', 2);
         $this->db->where('s5.status', 1); 
        
        $submited_data = $this->db->order_by('s5.user_id', 'DESC')->get()->result_array();
@@ -10692,10 +10744,10 @@ class Dashboard_model extends CI_Model {
                         }                
                     }
                 }
-                $unique_user_count = count($unique_user);
-                if($unique_user_count !=0){
-                    $sheep_age = round($sheep_age/$unique_user_count,0);
-                }
+                // $unique_user_count = count($unique_user);
+                // if($unique_user_count !=0){
+                //     $sheep_age = round($sheep_age/$unique_user_count,0);
+                // }
                 array_push($data_array,$sheep_age);
             }
             array_push($sheep_animal_trade_date_graph_array, array(
@@ -10719,25 +10771,14 @@ class Dashboard_model extends CI_Model {
         if(!empty($data['uai_id'])) {
             $this->db->where_in('s10.uai_id', $data['uai_id']);
         }
-        if(!empty($data['timeline_id'])){
-            $firstDayOfMonth = date('Y-m-01', strtotime($data['timeline_id']."-01"));
-            $month =date('m',strtotime($firstDayOfMonth));
-            $year =date('Y',strtotime($firstDayOfMonth));
-            $this->db->where('MONTH(s10.datetime) =', $month);
-            $this->db->where('YEAR(s10.datetime) =', $year);
-        }else{
-            $current_date = date('Y-m-d');
-            $month =date('m',strtotime($current_date));
-            $year =date('Y',strtotime($current_date));
-            $this->db->where('MONTH(s10.datetime) =', $month);
-            $this->db->where('YEAR(s10.datetime) =', $year);
+        if(!empty($data['start_date']) && !empty($data['end_date'])){
+            $this->db->where('DATE(s10.datetime) >=', $data['start_date']);
+            $this->db->where('DATE(s10.datetime) <=', $data['end_date']);
         }
-        $this->db->where_in('s10.pa_verified_status', [1,2]);
-        $this->db->where('s10.status', 1); 
-       
-       $submited_data = $this->db->order_by('s10.user_id', 'DESC')->get()->result_array();
-        // print_r($this->db->last_query());
-        // exit();
+        $this->db->where('s10.pa_verified_status', 2);
+        $this->db->where('s10.status', 1);
+        $submited_data = $this->db->order_by('s10.user_id', 'DESC')->get()->result_array();
+        
         $this->db->select('*');
         $this->db->from('lkp_uai');
         if(!empty($data['uai_id'])) {
@@ -10746,26 +10787,25 @@ class Dashboard_model extends CI_Model {
         $this->db->where('country_id', $data['country_id']);
         $this->db->where('status', 1);
         $uai_list = $this->db->get()->result_array();
-		for ($i=1; $i < 3; $i++) { 
-            
+		for ($i=1; $i < 5; $i++) {            
             $none_count =0;
             $data_array= array();
 			$form_filed_id = $i;
 			switch ($form_filed_id) {
                 case '1':
-                    $form_filed_name = "Mature";
+                    $form_filed_name = "Successful Births";
                     $color='#165DFF';
                     break;
                 case '2':
-                    $form_filed_name = "Young";
+                    $form_filed_name = "Still Births";
                     $color='#14C9C9';
                     break;
 				case '3':
-                    $form_filed_name = "Successful Births";
+                    $form_filed_name = "Mature";
                     $color='#165DFF';
 					break;
 				case '4':
-                    $form_filed_name = "Still Births";
+                    $form_filed_name = "Young";
                     $color='#14C9C9';
 					break;
                 
@@ -10883,23 +10923,21 @@ class Dashboard_model extends CI_Model {
                                 # code...
                                 break;
                         }
-                        if (!in_array($value['user_id'] , $unique_user)) {
-                            array_push($unique_user,$value['user_id']);
-                        }
+                        // if (!in_array($value['user_id'] , $unique_user)) {
+                        //     array_push($unique_user,$value['user_id']);
+                        // }
                     }
                 }
-                $unique_user_count = count($unique_user);
-                if($unique_user_count !=0){
-                    $loop_count = round($loop_count/$unique_user_count,0);
-                }
+                // $unique_user_count = count($unique_user);
+                // if($unique_user_count !=0){
+                //     $loop_count = round($loop_count/$unique_user_count,0);
+                // }
                 array_push($data_array,$loop_count);
             }
             // array_push($data_array,$camel_count,$goat_count,$sheep_count,$cattel_count);
-            array_push($camel_births_date_graph_array, array(
-                    'name' => $form_filed_name,
+            array_push($camel_births_date_graph_array, array('name' => $form_filed_name, 'data' => $data_array
                     // 'color' => $color,
-                    'data' => $data_array
-                ));
+            ));
 		}
 		return $camel_births_date_graph_array;
 	}
@@ -10915,22 +10953,13 @@ class Dashboard_model extends CI_Model {
         if(!empty($data['uai_id'])) {
             $this->db->where_in('s10.uai_id', $data['uai_id']);
         }
-        if(!empty($data['timeline_id'])){
-            $firstDayOfMonth = date('Y-m-01', strtotime($data['timeline_id']."-01"));
-            $month =date('m',strtotime($firstDayOfMonth));
-            $year =date('Y',strtotime($firstDayOfMonth));
-            $this->db->where('MONTH(s10.datetime) =', $month);
-            $this->db->where('YEAR(s10.datetime) =', $year);
-        }else{
-            $current_date = date('Y-m-d');
-            $month =date('m',strtotime($current_date));
-            $year =date('Y',strtotime($current_date));
-            $this->db->where('MONTH(s10.datetime) =', $month);
-            $this->db->where('YEAR(s10.datetime) =', $year);
+        if(!empty($data['start_date']) && !empty($data['end_date'])){
+            $this->db->where('DATE(s10.datetime) >=', $data['start_date']);
+            $this->db->where('DATE(s10.datetime) <=', $data['end_date']);
         }
-        $this->db->where_in('s10.pa_verified_status', [1,2]);
-        $this->db->where('s10.status', 1); 
-       
+        $this->db->where('s10.pa_verified_status', 2);
+        $this->db->where('s10.status', 1);
+
        $submited_data = $this->db->order_by('s10.user_id', 'DESC')->get()->result_array();
         // print_r($this->db->last_query());
         // exit();
@@ -11051,6 +11080,86 @@ class Dashboard_model extends CI_Model {
 		return $camel_deaths_date_graph_array;
 	}
 
+    // Per-UAI total/mature/young death counts for a species in the selected reporting period
+    public function livestock_death_age_summary($data){
+        $livestock_death_age_summary = array();
+        $this->db->select('s10.*');
+        $this->db->from('survey10 as s10');
+        if(!empty($data['country_id'])) {
+            $this->db->where('s10.country_id', $data['country_id']);
+        }
+        if(!empty($data['uai_id'])) {
+            $this->db->where_in('s10.uai_id', $data['uai_id']);
+        }
+        if(!empty($data['start_date']) && !empty($data['end_date'])){
+            $this->db->where('DATE(s10.datetime) >=', $data['start_date']);
+            $this->db->where('DATE(s10.datetime) <=', $data['end_date']);
+        }
+        $this->db->where('s10.pa_verified_status', 2);
+        $this->db->where('s10.status', 1);
+        $submited_data = $this->db->order_by('s10.user_id', 'DESC')->get()->result_array();
+
+        $this->db->select('*');
+        $this->db->from('lkp_uai');
+        if(!empty($data['uai_id'])) {
+            $this->db->where_in('uai_id', $data['uai_id']);
+        }
+        $this->db->where('country_id', $data['country_id']);
+        $this->db->where('status', 1);
+        $uai_list = $this->db->get()->result_array();
+
+        foreach ($uai_list as $uvalue) {
+            $uai_id = $uvalue['uai_id'];
+            $mature = 0;
+            $young = 0;
+            foreach ($submited_data as $value) {
+                if($value['uai_id'] == $uai_id){
+                    $mature_value = NULL;
+                    $young_value = NULL;
+                    switch ($data['field1']) {
+                        case '1':
+                            // Camel
+                            $mature_value = $value['field_634'];
+                            $young_value = $value['field_636'];
+                            break;
+                        case '2':
+                            // Cattle
+                            $mature_value = $value['field_869'];
+                            $young_value = $value['field_871'];
+                            break;
+                        case '3':
+                            // Goat
+                            $mature_value = $value['field_876'];
+                            $young_value = $value['field_878'];
+                            break;
+                        case '4':
+                            // Sheep
+                            $mature_value = $value['field_883'];
+                            $young_value = $value['field_885'];
+                            break;
+                        default:
+                            # code...
+                            break;
+                    }
+                    if($mature_value != NULL && $mature_value >= 0){
+                        $mature += $mature_value;
+                    }
+                    if($young_value != NULL && $young_value >= 0){
+                        $young += $young_value;
+                    }
+                }
+            }
+            array_push($livestock_death_age_summary, array(
+                'uai_id' => $uai_id,
+                'uai_name' => $uvalue['uai'],
+                'mature' => $mature,
+                'young' => $young,
+                'total' => $mature + $young
+            ));
+        }
+        return $livestock_death_age_summary;
+    }
+
     public function current_condition_date_graph_array($data){
 		$current_condition_date_graph_array = array();
         // Get Survey submited Data
@@ -11062,21 +11171,12 @@ class Dashboard_model extends CI_Model {
         if(!empty($data['uai_id'])) {
             $this->db->where_in('s9.uai_id', $data['uai_id']);
         }
-        if(!empty($data['timeline_id'])){
-            $firstDayOfMonth = date('Y-m-01', strtotime($data['timeline_id']."-01"));
-            $month =date('m',strtotime($firstDayOfMonth));
-            $year =date('Y',strtotime($firstDayOfMonth));
-            $this->db->where('MONTH(s9.datetime) =', $month);
-            $this->db->where('YEAR(s9.datetime) =', $year);
-        }else{
-            $current_date = date('Y-m-d');
-            $month =date('m',strtotime($current_date));
-            $year =date('Y',strtotime($current_date));
-            $this->db->where('MONTH(s9.datetime) =', $month);
-            $this->db->where('YEAR(s9.datetime) =', $year);
+        if(!empty($data['start_date']) && !empty($data['end_date'])){
+            $this->db->where('DATE(s9.datetime) >=', $data['start_date']);
+            $this->db->where('DATE(s9.datetime) <=', $data['end_date']);
         }
-        $this->db->where_in('s9.pa_verified_status', [1,2]);
-        $this->db->where('s9.status', 1); 
+        $this->db->where('s9.pa_verified_status', 2);
+        $this->db->where('s9.status', 1);
        
        $submited_data = $this->db->order_by('s9.user_id', 'DESC')->get()->result_array();
         // print_r($this->db->last_query());
@@ -11173,10 +11273,10 @@ class Dashboard_model extends CI_Model {
                         }
                     }
                 }  
-                $unique_user_count = count($unique_user);
-                if($unique_user_count !=0){
-                    $loop_count = round($loop_count/$unique_user_count,0);
-                }                  
+                // $unique_user_count = count($unique_user);
+                // if($unique_user_count !=0){
+                //     $loop_count = round($loop_count/$unique_user_count,0);
+                // }                  
                 array_push($data_array,$loop_count);
             }
             array_push($current_condition_date_graph_array, array(
@@ -11190,8 +11290,6 @@ class Dashboard_model extends CI_Model {
     
     public function bale_dry_fodder_date_graph_array($data){
 		$bale_dry_fodder_date_graph_array = array();
-        // print_r($data['market_id']);exit();
-        
         
         // Get Survey submited Data
         $this->db->select('s7.*');
@@ -11203,11 +11301,14 @@ class Dashboard_model extends CI_Model {
         if(!empty($data['uai_id'])) {
             $this->db->where_in('s7.uai_id', $data['uai_id']);
         }
-        $this->db->where_in('s7.pa_verified_status', [1,2]);
-        $this->db->where('s7.status', 1); 
+        if(!empty($data['start_date']) && !empty($data['end_date'])){
+            $this->db->where('DATE(s7.datetime) >=', $data['start_date']);
+            $this->db->where('DATE(s7.datetime) <=', $data['end_date']);
+        }
+        $this->db->where('s7.pa_verified_status', 2);
+        $this->db->where('s7.status', 1);
         $submited_data = $this->db->order_by('s7.id', 'DESC')->get()->result_array();
-        // print_r($this->db->last_query());
-        // exit();
+        
         $this->db->select('*');
         $this->db->from('lkp_uai');
         if(!empty($data['uai_id'])) {
@@ -11218,77 +11319,74 @@ class Dashboard_model extends CI_Model {
         $uai_list = $this->db->get()->result_array();
         foreach ($uai_list as $option) {
             $uai_id=$option['uai_id'];
+            $form_filed_name =$option['uai'];
+            // Get the current year and month
+            $currentYear = date('Y');
+            $currentMonth = date('m');
+            // Get the first day of the current month
+            if(!empty($data['timeline_id'])){
+                $firstDayOfMonth = date('Y-m-01', strtotime($data['timeline_id']."-01"));
+            }else{
+                $firstDayOfMonth = date('Y-m-01', strtotime("$currentYear-$currentMonth-01"));
+            }                
+            // Get the last day of the current month
+            $lastDayOfMonth = date('Y-m-t', strtotime($firstDayOfMonth));
+            // Convert the first and last day of the month to DateTime objects
+            $startDate = new DateTime($firstDayOfMonth);
+            $endDate = new DateTime($lastDayOfMonth);
             
-                $form_filed_name =$option['uai'];
-                    // Get the current year and month
-                    $currentYear = date('Y');
-                    $currentMonth = date('m');
-                    // Get the first day of the current month
-                    if(!empty($data['timeline_id'])){
-                        $firstDayOfMonth = date('Y-m-01', strtotime($data['timeline_id']."-01"));
-                    }else{
-                        $firstDayOfMonth = date('Y-m-01', strtotime("$currentYear-$currentMonth-01"));
-                    }                
-                    // Get the last day of the current month
-                    $lastDayOfMonth = date('Y-m-t', strtotime($firstDayOfMonth));
-                    // Convert the first and last day of the month to DateTime objects
-                    $startDate = new DateTime($firstDayOfMonth);
-                    $endDate = new DateTime($lastDayOfMonth);
-                    
-                    $i=1;
-                    $data_array= array();
-                    while ($startDate <= $endDate) {
-                        // Output the week's start and end dates
-                        $loop_Start_date =$startDate->format('Y-m-d');
-                        // echo 'Week Start: ' . $startDate->format('Y-m-d') . '<br>';
-                        $startDate->modify('+6 days');
-                        $loop_end_date =$startDate->format('Y-m-d');
-                        // echo 'Week End: ' . $startDate->format('Y-m-d') . '<br>';
-                        $startDate->modify('+1 day');
-                        // $form_filed_name ='Week'.$i.'-'.date('M-Y', strtotime($loop_Start_date));
-                        $weeknumber =date('W',strtotime($loop_Start_date));
+            $i=1;
+            $data_array= array();
+            while ($startDate <= $endDate) {
+                // Output the week's start and end dates
+                $loop_Start_date =$startDate->format('Y-m-d');
+                // echo 'Week Start: ' . $startDate->format('Y-m-d') . '<br>';
+                $startDate->modify('+6 days');
+                $loop_end_date =$startDate->format('Y-m-d');
+                // echo 'Week End: ' . $startDate->format('Y-m-d') . '<br>';
+                $startDate->modify('+1 day');
+                // $form_filed_name ='Week'.$i.'-'.date('M-Y', strtotime($loop_Start_date));
+                $loop_end_datetime = $loop_end_date.' 23:59:59';
 
-                        $i++; 
-                        
-                        $form_filed_id = $i;
-                        $totalUpload =0;
-                        $loopcount=0;
-                        $unique_user = array();
-                        $unique_user_count=0;
-                        foreach ($submited_data as $value) {
-                        
-                            if($option['uai_id'] == $value['uai_id'])
-                            {
-                                if($value['field_591'] != NULL)
-                                {
-                                    if($weeknumber == date('W',strtotime($value['datetime']))){
-                                        $temp = $value['field_591'];
-                                        $totalUpload = $totalUpload + $temp ;
-                                        $loopcount++;
-                                        if (!in_array($value['user_id'] , $unique_user)) {
-                                            array_push($unique_user,$value['user_id']);
-                                        }
-                                    }
+                $i++; 
+                
+                $form_filed_id = $i;
+                $totalUpload =0;
+                $loopcount=0;
+                $unique_user = array();
+                $unique_user_count=0;
+                foreach ($submited_data as $value) {                
+                    if($option['uai_id'] == $value['uai_id']) {
+                        if($value['field_591'] != NULL && $value['field_591'] >= 0) {
+                            if($value['datetime'] >= $loop_Start_date && $value['datetime'] <= $loop_end_datetime){
+                                $temp = $value['field_591'];
+                                $totalUpload = $totalUpload + $temp ;
+                                $loopcount++;
+                                if (!in_array($value['user_id'] , $unique_user)) {
+                                    array_push($unique_user,$value['user_id']);
                                 }
                             }
-                            
                         }
-                        $unique_user_count = count($unique_user);
-                        if($unique_user_count !=0){
-                            $totalUpload = round($totalUpload/$unique_user_count,0);
-                        }
-                        array_push($data_array,$totalUpload); 
-                    } 
-                array_push($bale_dry_fodder_date_graph_array, array(
-                    'name' => $form_filed_name,
-                    // 'color' => $color,
-                    'data' => $data_array
-                ));                
-           
-            
+                    }
+                }
+                // averaging by unique_user_count is wrong here - a user can submit more than one price
+                // in the same week, so this understates the true average; average by record count instead
+                // $unique_user_count = count($unique_user);
+                // if($unique_user_count !=0){
+                //     $totalUpload = round($totalUpload/$unique_user_count,0);
+                // }
+                if($loopcount !=0){
+                    $totalUpload = round($totalUpload/$loopcount,0);
+                }
+                array_push($data_array,$totalUpload);
+            }
+            array_push($bale_dry_fodder_date_graph_array, array('name' => $form_filed_name,  'data' => $data_array                    
+                // 'color' => $color,                   
+            ));
 		}
 		return $bale_dry_fodder_date_graph_array;
 	}
+    
     //mobile dashboard charts ends upto here
     public function insert_suer_feedback_data($data){
             // $category="";

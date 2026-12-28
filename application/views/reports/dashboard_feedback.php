@@ -1,9 +1,9 @@
-<script src="https://code.highcharts.com/highcharts.js"></script>
-    <script src="https://code.highcharts.com/modules/exporting.js"></script>
-    <script src="https://code.highcharts.com/modules/heatmap.js"></script>
-    <script src="https://code.highcharts.com/modules/export-data.js"></script>
-    <script src="https://code.highcharts.com/modules/accessibility.js"></script>
-    <script src="https://code.highcharts.com/modules/drilldown.js"></script>
+<script src="https://code.highcharts.com/11.3.0/highcharts.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/exporting.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/heatmap.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/export-data.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/accessibility.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/drilldown.js"></script>
 <!--     <link rel = "stylesheet" href = "http://cdn.leafletjs.com/leaflet-0.7.3/leaflet.css"/>
       <script src = "http://cdn.leafletjs.com/leaflet-0.7.3/leaflet.js"></script> -->
       <link rel="stylesheet" href="<?php echo base_url(); ?>include/css/jquery.toast.min.css" />
@@ -594,6 +594,7 @@
                                                     <th>UAI</th>
                                                     <th>Market</th>
                                                     <th>Last accessed Date Time</th>
+                                                    <th>Last Logged In At</th>
                                                     <th>Feedback</th>
                                                 </tr>`;
                         $('#submited_head').html(tableHead);
@@ -619,13 +620,14 @@
                                 tableBody += `<td>`+submitedData[k]['uai_name']+`</td>`;
                                 tableBody += `<td>`+submitedData[k]['market_name']+`</td>`;
                                 tableBody += `<td>`+submitedData[k]['datetime']+`</td>`;
+                                tableBody += `<td>`+submitedData[k]['last_logged_in']+`</td>`;
                                 tableBody += `<td>`+submitedData[k]['avg_value']+`</td>`;
                                 tableBody += `/<tr>`;
                             }
-                            
+
                             $('#submited_body').append(tableBody);
                         }else{
-                            $('#submited_body').html('<tr><td class="nodata" colspan="8"><h5 class="text-danger">No Data Found</h5></td></tr>');
+                            $('#submited_body').html('<tr><td class="nodata" colspan="9"><h5 class="text-danger">No Data Found</h5></td></tr>');
                         }
                         
                         // const curentPage = pageNo;

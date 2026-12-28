@@ -11,7 +11,8 @@
         <link rel="stylesheet" href="<?php echo base_url(); ?>include/assets/css/jquery.toast.min.css">
         <link rel="stylesheet" href="<?php echo base_url(); ?>include/assets/css/sweetalert.css">
         <link rel="stylesheet" href="<?php echo base_url(); ?>include/assets/css/style.css">
-    
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css">
+
         <script src="<?php echo base_url(); ?>include/assets/js/jquery.slim.min.js"></script>
         <script src="<?php echo base_url(); ?>include/js/jquery-3.5.1.min.js"></script>
         <script src="<?php echo base_url(); ?>include/assets/js/popper.min.js"></script>
@@ -24,12 +25,12 @@
         <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 
-<script src="https://code.highcharts.com/highcharts.js"></script>
-    <script src="https://code.highcharts.com/modules/exporting.js"></script>
-    <script src="https://code.highcharts.com/modules/heatmap.js"></script>
-    <script src="https://code.highcharts.com/modules/export-data.js"></script>
-    <script src="https://code.highcharts.com/modules/accessibility.js"></script>
-    <script src="https://code.highcharts.com/modules/drilldown.js"></script>
+<script src="https://code.highcharts.com/11.3.0/highcharts.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/exporting.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/heatmap.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/export-data.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/accessibility.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/drilldown.js"></script>
     <!-- <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script> -->
     <link rel = "stylesheet" href = "http://cdn.leafletjs.com/leaflet-0.7.3/leaflet.css"/>
@@ -181,7 +182,115 @@
             width:140px !important;
             max-width:200px !important;
             overflow:auto !important;
-            white-space:normal !important; 
+            white-space:normal !important;
+        }
+        .select2-container .select2-selection--multiple {
+            min-height: calc(1.5em + 0.75rem + 2px);
+            border: 1px solid #ced4da;
+            border-radius: 0.25rem;
+        }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice {
+            background-color: #6d1024;
+            border-color: #6d1024;
+            color: #fff;
+            padding: 2px 8px;
+        }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+            color: #fff;
+            margin-right: 5px;
+        }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
+            color: #fff;
+            opacity: 0.7;
+        }
+        .select2-container--default .select2-results__option[aria-selected="true"] {
+            background-color: #fff;
+            color: #212529;
+            position: relative;
+            padding-right: 30px;
+        }
+        .select2-container--default .select2-results__option[aria-selected="true"]::after {
+            content: "\2713";
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6d1024;
+            font-weight: bold;
+        }
+        .select2-container--default .select2-results__option--highlighted[aria-selected="true"] {
+            background-color: #6d1024;
+            color: #fff;
+        }
+        .select2-container--default .select2-results__option--highlighted[aria-selected="true"]::after {
+            color: #fff;
+        }
+        .death-summary-location-row {
+            margin-bottom: 22px;
+        }
+        .death-summary-location-row .dsc-location {
+            color: #222;
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 2px;
+        }
+        .death-summary-location-row .dsc-period {
+            color: #777;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        .death-summary-row {
+            margin-left: -8px;
+            margin-right: -8px;
+        }
+        .death-summary-row > [class*="col-"] {
+            padding-left: 8px;
+            padding-right: 8px;
+            margin-bottom: 16px;
+        }
+        .death-summary-card {
+            background-color: #1b1b1b;
+            border-radius: 8px;
+            padding: 16px;
+            height: 100%;
+            box-sizing: border-box;
+        }
+        .death-summary-card .dsc-species {
+            color: #fff;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+        .death-summary-tiles {
+            display: flex;
+            gap: 10px;
+        }
+        .death-summary-tile {
+            background-color: #2a2a2a;
+            border-radius: 6px;
+            padding: 10px 12px;
+            flex: 1;
+            text-align: center;
+        }
+        .death-summary-tile .dst-label {
+            color: #b5b5b5;
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+        .death-summary-tile .dst-value {
+            font-size: 22px;
+            font-weight: 700;
+        }
+        @media (max-width: 576px) {
+            .death-summary-tiles {
+                gap: 6px;
+            }
+            .death-summary-tile {
+                padding: 8px 6px;
+            }
+            .death-summary-tile .dst-value {
+                font-size: 18px;
+            }
         }
     </style>
     <div class="container-fluid">
@@ -233,7 +342,7 @@
                                         <div class="row">
                                             <div class="col-sm-12 col-md-10 col-lg-10">
                                                 <div class="row">
-                                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                                         <div class="form-group my-3">
                                                             <label for="" class="label-text">Country<span class="text-danger"> *</span></label>
                                                             <select class="form-control" id="country_id" name="country_id">
@@ -248,28 +357,39 @@
                                                     <div class="col-sm-12 col-md-6 col-lg-4">
                                                         <div class="form-group my-3">
                                                             <label for="" class="label-text">UAI<span class="text-danger"> *</span></label>
-                                                            <select class="form-control selectpicker" id="uai_id" name="uai_id" multiple>
-                                                                <option value="">Select UAI</option>
+                                                            <select class="form-control select2-market" id="uai_id" name="uai_id" multiple>
                                                             </select>
                                                         </div>
                                                     </div>
-                                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                                         <div class="form-group my-3">
-                                                            <label for="" class="label-text">Timeline</label>
+                                                            <label for="" class="label-text">Reporting Period</label>
                                                             <select class="form-control" id="timeline_id" name="timeline_id">
-                                                                <option value="">Select Timeline</option>
                                                                 <?php
                                                                     // Get the current month and year
                                                                     $currentMonth = date('m');
                                                                     $currentYear = date('Y');
 
-                                                                    // Loop to generate options for the latest six months
+                                                                    // Loop to generate options for the latest six months; current month defaults selected
                                                                     for ($i = 0; $i < 6; $i++) {
                                                                         $monthText = date('F Y', mktime(0, 0, 0, $currentMonth - $i, 1, $currentYear));
                                                                         $monthValue = date('Y-m', mktime(0, 0, 0, $currentMonth - $i, 1, $currentYear));
-                                                                        echo "<option value='$monthValue'>$monthText</option>";
+                                                                        $selected = $i == 0 ? ' selected="selected"' : '';
+                                                                        echo "<option value='$monthValue'$selected>$monthText</option>";
                                                                     }
                                                                     ?>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-12 col-md-6 col-lg-2">
+                                                        <div class="form-group my-3">
+                                                            <label for="" class="label-text">Select Species</label>
+                                                            <select class="form-control" id="species_id" name="species_id">
+                                                                <option value="all">All</option>
+                                                                <option value="camel">Camel</option>
+                                                                <option value="cattle">Cattle</option>
+                                                                <option value="goats">Goats</option>
+                                                                <option value="sheep">Sheep</option>
                                                             </select>
                                                         </div>
                                                     </div>
@@ -280,7 +400,7 @@
                                                 <button class="btn btn-submit-active text-white get_data" id="get_data_t1" disabled style="background-color:gray">Submit</button>
                                             </div>
                                         </div>
-                                        
+
                                         <!-- Map End -->
                                         <div class="div_survey_deatils_view"><b>Please select Country and UAI filters</div>
                                         
@@ -296,14 +416,19 @@
         </div>
     </div>
     <script src="https://code.jquery.com/jquery-3.6.4.js"></script>
-    <script src="https://code.highcharts.com/modules/exporting.js"></script>
-<script src="https://code.highcharts.com/modules/export-data.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/exporting.js"></script>
+<script src="https://code.highcharts.com/11.3.0/modules/export-data.js"></script>
 
 <script>
     $(function(){
         // getSurveyDeatilsViewT1();
-        // $( '.selectpicker' ).multiselect();
-
+        $('#uai_id').select2({
+            placeholder: 'Select UAI',
+            allowClear: true,
+            width: '100%',
+            closeOnSelect: false
+        });
         loginrole = 1;
 	});
     var user_id = <?php echo $this->uri->segment(3)?>;
@@ -323,6 +448,7 @@
 
 	 $('#country_id').on('change', function(){
         var country_id=$(this).val();
+        $('.div_survey_deatils_view').html('<b>Please select Country and UAI filters</b>');
         if(country_id != '')
         {
             // $.ajax('<?=base_url()?>/reports/getClusterByCountry', {
@@ -337,7 +463,8 @@
                 type: 'POST',  // http method
                 data: { country_id: country_id },  // data to submit
                 success: function (data) {
-                    $('#uai_id').html(data);
+                    $('#uai_id').html(data).find('option[value=""]').remove();
+                    $('#uai_id').val(null).trigger('change');
                 }
             });
             // $.ajax('<?=base_url()?>reports/getMarketsByUaiCountry1', {
@@ -363,12 +490,13 @@
      });
      $('#uai_id').on('change', function(){
         var uai_id=$(this).val();
+        $('.div_survey_deatils_view').html('<b>Please select Country and UAI filters</b>');
         var country_id=$('select[name="country_id"]').val();
         if(uai_id != '' && country_id != '')
         {
             if(uai_id.length>3){
                 alert("Max UAI's you can select is only 3");
-                $('#uai_id').val("");
+                $('#uai_id').val(null).trigger('change');
                 $('.get_data').css("background-color","rgb(147, 148, 150)");
                 $('.get_data').prop("disabled",true);
             }else{
@@ -379,6 +507,9 @@
             $('.get_data').css("background-color","rgb(147, 148, 150)");
 			$('.get_data').prop("disabled",true);
         }
+     });
+     $('#timeline_id').on('change', function(){
+        $('.div_survey_deatils_view').html('<b>Please select Country and UAI filters</b>');
      });
 	 $('#cluster_id').on('change', function(){
         var cluster_id=$(this).val();
@@ -534,9 +665,15 @@
                             <div class="row mt-4">
                                 <div class="col-sm-12 col-md-12 col-lg-12">
                                     <!-- Contributor Graphs start -->
-                                    <h4>Animal Deaths </h4>
+                                    <h4>Reported Livestock Deaths</h4>
                                         <div class="row mt-4">
                                             <div class="col-sm-12 col-md-12 col-lg-12">
+                                                <div id="deathsummary_container"></div>
+                                            </div>
+                                        </div>
+                                    <h4>Animal Births & Deaths </h4>
+                                        <div class="row mt-4">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="camel">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Camel</h4>
@@ -546,7 +683,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="cattle">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Cattle</h4>
@@ -558,7 +695,7 @@
                                             </div>
                                         </div> 
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="goats">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Goats</h4>
@@ -568,7 +705,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="sheep">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Sheep</h4>
@@ -581,7 +718,7 @@
                                         </div> 
                                     </br><h4>Main Cause of Animal Death (Percentage)</h4>
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="camel">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Camel (Percentage)</h4>
@@ -593,7 +730,7 @@
                                             </div>
                                         </div>
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="cattle">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Cattle (Percentage)</h4>
@@ -605,7 +742,7 @@
                                             </div>
                                         </div>
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="goats">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Goats (Percentage)</h4>
@@ -617,7 +754,7 @@
                                             </div>
                                         </div>
                                         <div class="row mt-4">
-                                            <div class="col-sm-12 col-md-12 col-lg-12">
+                                            <div class="col-sm-12 col-md-12 col-lg-12" data-species="sheep">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
                                                         <h4 class="chart-title">Sheep (Percentage)</h4>
@@ -637,11 +774,21 @@
                             monthsimple_grouped_barchart('goats_births', response.fielddata_goats_births, response.uai_names, 'Number');
                             monthsimple_grouped_barchart('sheep_births', response.fielddata_sheep_births, response.uai_names, 'Number');
                             
-                            monthsimple_grouped_barchart('camel_deaths', response.fielddata_camel_deaths, response.uai_names, 'Number');
-                            monthsimple_grouped_barchart('cattle_deaths', response.fielddata_cattle_deaths, response.uai_names, 'Number');
-                            monthsimple_grouped_barchart('goats_deaths', response.fielddata_goats_deaths, response.uai_names, 'Number');
-                            monthsimple_grouped_barchart('sheep_deaths', response.fielddata_sheep_deaths, response.uai_names, 'Number');
-                           
+                            monthsimple_grouped_barchart('camel_deaths', response.fielddata_camel_deaths, response.uai_names, 'Percentage (%)');
+                            monthsimple_grouped_barchart('cattle_deaths', response.fielddata_cattle_deaths, response.uai_names, 'Percentage (%)');
+                            monthsimple_grouped_barchart('goats_deaths', response.fielddata_goats_deaths, response.uai_names, 'Percentage (%)');
+                            monthsimple_grouped_barchart('sheep_deaths', response.fielddata_sheep_deaths, response.uai_names, 'Percentage (%)');
+
+                            var death_summary_country_name = $('select[name="country_id"] option:selected').text();
+                            var death_summary_period_label = $('select[name="timeline_id"] option:selected').text() || 'Current Month';
+                            render_death_summary_cards('deathsummary_container', {
+                                camel: response.deathsummary_camel,
+                                cattle: response.deathsummary_cattle,
+                                goats: response.deathsummary_goats,
+                                sheep: response.deathsummary_sheep
+                            }, death_summary_country_name, death_summary_period_label);
+
+                            applySpeciesFilter();
                         }
                     }
                 }).always(function(response) {
@@ -649,7 +796,75 @@
             });
         }
 
-        
+        function escapeHtml(text){
+            return $('<div>').text(text == null ? '' : text).html();
+        }
+
+        function render_death_summary_cards(container_id, species_data, country_name, period_label){
+            var container = $('#' + container_id);
+            var speciesList = [
+                { key: 'camel', label: 'Camels', data: species_data.camel },
+                { key: 'cattle', label: 'Cattle', data: species_data.cattle },
+                { key: 'goats', label: 'Goats', data: species_data.goats },
+                { key: 'sheep', label: 'Sheep', data: species_data.sheep }
+            ];
+
+            // Group by location first, preserving the order locations are first seen in
+            var uaiOrder = [];
+            var uaiMap = {};
+            speciesList.forEach(function(sp){
+                (sp.data || []).forEach(function(row){
+                    if(!uaiMap[row.uai_id]){
+                        uaiMap[row.uai_id] = { uai_name: row.uai_name, species: {} };
+                        uaiOrder.push(row.uai_id);
+                    }
+                    uaiMap[row.uai_id].species[sp.key] = row;
+                });
+            });
+
+            if(uaiOrder.length === 0){
+                container.html('<p style="color:#888;padding:10px 0;">Data not available</p>');
+                return;
+            }
+
+            var html = '';
+            uaiOrder.forEach(function(uai_id){
+                var entry = uaiMap[uai_id];
+                html += '<div class="death-summary-location-row">' +
+                            '<div class="dsc-location">' + escapeHtml(entry.uai_name) + ' UAI, ' + escapeHtml(country_name) + '</div>' +
+                            '<div class="dsc-period">' + escapeHtml(period_label) + '</div>' +
+                            '<div class="death-summary-row row">';
+                speciesList.forEach(function(sp){
+                    var row = entry.species[sp.key];
+                    if(!row) return;
+                    html += '<div class="col-md-3 col-sm-6 col-12" data-species="' + sp.key + '">' +
+                            '<div class="death-summary-card">' +
+                                '<div class="dsc-species">' + sp.label + '</div>' +
+                                '<div class="death-summary-tiles">' +
+                                    '<div class="death-summary-tile"><div class="dst-label">Total deaths</div><div class="dst-value" style="color:#fff;">' + row.total + '</div></div>' +
+                                    '<div class="death-summary-tile"><div class="dst-label">Mature</div><div class="dst-value" style="color:#4DA3FF;">' + row.mature + '</div></div>' +
+                                    '<div class="death-summary-tile"><div class="dst-label">Young</div><div class="dst-value" style="color:#F7BA1E;">' + row.young + '</div></div>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>';
+                });
+                html += '</div></div>';
+            });
+            container.html(html);
+        }
+
+        function applySpeciesFilter(){
+            var selected_species = $('#species_id').val();
+            if(!selected_species || selected_species == 'all'){
+                $('[data-species]').show();
+            }else{
+                $('[data-species]').hide();
+                $('[data-species="' + selected_species + '"]').show();
+            }
+        }
+        $('#species_id').on('change', function(){
+            applySpeciesFilter();
+        });
 
         function line_graph(divid, data, categoriesdata, yaxis_units){
              // Check if all values in the array are zeros
@@ -741,7 +956,20 @@
         }
 
         function monthsimple_grouped_barchart(divid, data, categories, yaxis_units){
-            
+
+            // Skip categories (e.g. UAIs/locations) where every series is 0 - nothing to show for them
+            var keepIndexes = [];
+            for (var ci = 0; ci < categories.length; ci++) {
+                var hasValue = data.some(function(series){ return !!series.data[ci]; });
+                if (hasValue) keepIndexes.push(ci);
+            }
+            if (keepIndexes.length !== categories.length) {
+                categories = keepIndexes.map(function(ci){ return categories[ci]; });
+                data = data.map(function(series){
+                    return Object.assign({}, series, { data: keepIndexes.map(function(ci){ return series.data[ci]; }) });
+                });
+            }
+
             var ftype= '';
             if(divid =='average_liters_milk_per_day' ||divid =='average_Selling_Price' ){
                 ftype= '{point.y:.1f}';
@@ -750,7 +978,7 @@
             }
              // Assuming your graph data is stored in an array called 'data'
             // Check if all values in the array are zeros
-            const isAllZeros = data.every(code => code.data.every(value => value === 0));
+            const isAllZeros = categories.length === 0 || data.every(code => code.data.every(value => value === 0));
 
             if (isAllZeros) {
                 // If all values are zeros, display "No data" message

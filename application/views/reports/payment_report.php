@@ -190,7 +190,7 @@
                         <div class="row">
                             <div class="col-sm-12 col-md-10 col-lg-10">
                                 <div class="row">
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group ">
                                             <label for="" class="label-text">Country<span class="text-danger"> *</span></label>
                                             <select class="form-control" id="country_id" name="country_id">
@@ -202,7 +202,7 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group ">
                                             <label for="" class="label-text">UAI
                                                 <?php $loginrole = $this->session->userdata('role');
@@ -216,7 +216,7 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group ">
                                             <label for="" class="label-text" >Sub Location</label>
                                             <select class="form-control" id="sub_location_id" name="sub_location_id">
@@ -224,7 +224,7 @@
                                             </select>
                                         </div>
                                     </div>
-									<div class="col-sm-12 col-md-6 col-lg-4">
+									<div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group ">
                                             <label for="" class="label-text">Cluster
                                                 <?php 
@@ -242,7 +242,7 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group ">
                                             <label for="" class="label-text" >Contributor</label>
                                             <select class="form-control" id="contributor_id" name="contributor_id" >
@@ -250,7 +250,7 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group ">
                                             <label for="" class="label-text">Respondent</label>
                                             <select class="form-control" id="respondent_id" name="respondent_id">
@@ -258,19 +258,19 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group ">
                                             <label for="" class="label-text">Survey Start Date</label>
                                             <input type="date" name="start_date_5" id="txtFromDate" class="form-control" placeholder="Date" />
                                         </div>
                                     </div>
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group ">
                                         <label for="" class="label-text">Survey End Date</label>
                                         <input type="date" name="end_date_5" id="txtToDate" class="form-control" placeholder="Date" />
                                         </div>
                                     </div>
-                                    <div class="col-sm-12 col-md-6 col-lg-4">
+                                    <div class="col-sm-12 col-md-6 col-lg-3">
                                         <div class="form-group ">
                                             <label class="label-text">Task Name <span class="text-danger">*</span></label>
                                             <!-- <select class="form-control" name="task">
@@ -283,9 +283,9 @@
                                     </div>
                                 </div>
                             </div>
-							<div class="col-sm-12 col-md-2 col-lg-2 text-center" style="display:grid;">
+							<div class="col-sm-12 col-md-2 col-lg-2 text-center" style="margin-top : -15px; display:grid;">
 								<button type="reset" class="btn btn-reset-active text-white mt-46px reset">Reset</button>
-								<button class="btn btn-submit-active text-white mt-55px get_data" disabled style="background-color:gray">Submit</button>
+								<button class="btn btn-submit-active text-white mt-55px get_data" disabled style="margin-top: -50px !important;background-color:gray">Submit</button>
 							</div>
                         </div>
                     </div>

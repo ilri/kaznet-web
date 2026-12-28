@@ -138,6 +138,9 @@
                     <li>
                         <a href="<?php echo base_url(); ?>users/manage_cluster_location" class="sub-menu <?php echo(($this->uri->segment(2)) == 'manage_cluster_location' ? 'active' : '');?>">Manage Cluster Admin Locations</a>
                     </li>
+                    <li>
+                        <a href="<?php echo base_url(); ?>users/contributor_replacement" class="sub-menu <?php echo(($this->uri->segment(2)) == 'contributor_replacement' ? 'active' : '');?>">Contributor Replacement</a>
+                    </li>
                 </ul>
             </li>
 
@@ -208,6 +211,51 @@
                     </li>
                 </ul>
             </li>
+
+            <?php if($this->session->userdata('role') == 1){ ?>
+            <li class="<?php echo(($this->uri->segment(1)) == 'location' ? 'active' : '');?>">
+                <a href="#locationSubmenu" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
+                    <span class="logo-img-mt-4">
+                        <svg width="20" height="26" viewBox="0 0 20 26" fill="none"
+                            xmlns="http://www.w3.org/2000/svg" class="bg <?php echo(($this->uri->segment(1)) == 'location' ? 'active' : '');?>">
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M10 0C4.4775 0 0 4.4775 0 10C0 17.5 10 26 10 26C10 26 20 17.5 20 10C20 4.4775 15.5225 0 10 0ZM10 13.5C8.067 13.5 6.5 11.933 6.5 10C6.5 8.067 8.067 6.5 10 6.5C11.933 6.5 13.5 8.067 13.5 10C13.5 11.933 11.933 13.5 10 13.5Z" />
+                        </svg>
+                    </span>
+                    <span class="collapse-text-none-nav mb-0">Location Management</span>
+                </a>
+                <ul class="collapse list-unstyled <?php echo(($this->uri->segment(1)) == 'location' ? 'show' : '');?>" id="locationSubmenu">
+                    <li>
+                        <a href="<?php echo base_url(); ?>location/manage_market" class="sub-menu <?php echo(($this->uri->segment(2)) == 'manage_market' ? 'active' : '');?>">Market</a>
+                    </li>
+                </ul>
+            </li>
+
+            <li class="<?php echo(($this->uri->segment(1)) == 'Publications' ? 'active' : '');?>">
+                <a href="<?php echo base_url(); ?>Publications/manage">
+                    <span class="logo-img-mt-4">
+                        <svg width="20" height="26" viewBox="0 0 20 26" fill="none"
+                            xmlns="http://www.w3.org/2000/svg" class="bg <?php echo(($this->uri->segment(1)) == 'Publications' ? 'active' : '');?>">
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M16.5208 3.25H16.25V4.60417C16.25 6.24758 14.9142 7.58333 13.2708 7.58333H6.22917C4.58575 7.58333 3.25 6.24758 3.25 4.60417V3.25H2.97917C1.33575 3.25 0 4.58575 0 6.22917V23.0208C0 24.6643 1.33575 26 2.97917 26H16.5208C18.1643 26 19.5 24.6643 19.5 23.0208V6.22917C19.5 4.58575 18.1643 3.25 16.5208 3.25ZM15.4375 22.75H4.0625C3.614 22.75 3.25 22.386 3.25 21.9375C3.25 21.489 3.614 21.125 4.0625 21.125H15.4375C15.886 21.125 16.25 21.489 16.25 21.9375C16.25 22.386 15.886 22.75 15.4375 22.75ZM4.0625 19.5H15.4375C15.886 19.5 16.25 19.136 16.25 18.6875C16.25 18.239 15.886 17.875 15.4375 17.875H4.0625C3.614 17.875 3.25 18.239 3.25 18.6875C3.25 19.136 3.614 19.5 4.0625 19.5Z" />
+                        </svg>
+                    </span>
+                    <span class="collapse-text-none-nav mb-0">Publications</span>
+                </a>
+            </li>
+            <li class="<?php echo(($this->uri->segment(1)) == 'Blog' ? 'active' : '');?>">
+                <a href="<?php echo base_url(); ?>Blog/manage">
+                    <span class="logo-img-mt-4">
+                        <svg width="22" height="22" viewBox="0 0 22 22" fill="none"
+                            xmlns="http://www.w3.org/2000/svg" class="bg <?php echo(($this->uri->segment(1)) == 'Blog' ? 'active' : '');?>">
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M2 0C0.895431 0 0 0.895431 0 2V20C0 21.1046 0.895431 22 2 22H20C21.1046 22 22 21.1046 22 20V2C22 0.895431 21.1046 0 20 0H2ZM4 5C4 4.44772 4.44772 4 5 4H13C13.5523 4 14 4.44772 14 5C14 5.55228 13.5523 6 13 6H5C4.44772 6 4 5.55228 4 5ZM4 9C4 8.44772 4.44772 8 5 8H17C17.5523 8 18 8.44772 18 9C18 9.55228 17.5523 10 17 10H5C4.44772 10 4 9.55228 4 9ZM5 12C4.44772 12 4 12.4477 4 13C4 13.5523 4.44772 14 5 14H17C17.5523 14 18 13.5523 18 13C18 12.4477 17.5523 12 17 12H5ZM4 17C4 16.4477 4.44772 16 5 16H11C11.5523 16 12 16.4477 12 17C12 17.5523 11.5523 18 11 18H5C4.44772 18 4 17.5523 4 17Z" />
+                        </svg>
+                    </span>
+                    <span class="collapse-text-none-nav mb-0">Blog</span>
+                </a>
+            </li>
+            <?php } ?>
 
             <li>
                 <a href="<?php echo base_url(); ?>notification/send_alert">

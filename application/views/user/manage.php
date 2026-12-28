@@ -135,6 +135,8 @@
                                           <th>User Name</th>
                                           <th>Status</th>
                                           <th>Action</th>
+                                          <th class="text-center">Multiple Transact</th>
+                                          <th class="text-center">Multiple Submit</th>
                                           <th>Location</th>
                                           <th>Added Date</th>
                                           <!-- <th>Respondent</th> -->
@@ -202,6 +204,14 @@
                                           <?php } else {?>
                                             <td>N/A</td>
                                           <?php }?>
+                                          <td class="text-center">
+                                            <?php $mt_checked = (isset($multiple_transact_map) && isset($multiple_transact_map[$user['user_id']]) && $multiple_transact_map[$user['user_id']] == 1); ?>
+                                            <input type="checkbox" class="multiple-transact-check" value="<?php echo $user['user_id']; ?>" <?php echo $mt_checked ? 'checked' : ''; ?>>
+                                          </td>
+                                          <td class="text-center">
+                                            <?php $ms_checked = (isset($multiple_submit_map) && isset($multiple_submit_map[$user['user_id']]) && $multiple_submit_map[$user['user_id']] == 1); ?>
+                                            <input type="checkbox" class="multiple-submit-check" value="<?php echo $user['user_id']; ?>" <?php echo $ms_checked ? 'checked' : ''; ?>>
+                                          </td>
                                           <td>
                                             <?php if($user['status'] == 1) { ?>
                                               <!-- <span class="mr-2">10</span> -->
@@ -220,7 +230,7 @@
                                       <?php }
                                     }else{ ?>
                                       <tr>
-                                        <td colspan="7">No users found</td>
+                                        <td colspan="10">No users found</td>
                                       </tr>
                                     <?php } ?>
                                   </tbody>
@@ -653,6 +663,108 @@ function isValidEmailAddress(emailAddress) {
     var pattern = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
     return pattern.test(emailAddress);
 }
+
+// Multiple Transact checkbox (Contributors tab) - store the 1/0 state per contributor
+$('body').on('change', '.multiple-transact-check', function(){
+  var elem = $(this);
+  var user_id = elem.val();
+  var value = elem.is(':checked') ? 1 : 0;
+
+  elem.prop('disabled', true);
+  ajaxData['user_id'] = user_id;
+  ajaxData['value'] = value;
+
+  $.ajax({
+    url: '<?php echo base_url(); ?>users/save_multiple_transact',
+    type: 'POST',
+    dataType: 'json',
+    data: ajaxData,
+    complete: function(data) {
+      elem.prop('disabled', false);
+      var csrfData = JSON.parse(data.responseText);
+      ajaxData[csrfData.csrfName] = csrfData.csrfHash;
+      if(csrfData.csrfName && $('input[name="' + csrfData.csrfName + '"]').length > 0) {
+        $('input[name="' + csrfData.csrfName + '"]').val(csrfData.csrfHash);
+      }
+    },
+    error: function() {
+      // put the checkbox back the way it was so it matches the unsaved state
+      elem.prop('checked', value == 0);
+      $.toast({
+        heading: 'Network Error!',
+        text: 'Could not establish connection to server. Please refresh the page and try again.',
+        icon: 'error'
+      });
+    },
+    success: function(response){
+      if(response.status == 0) {
+        elem.prop('checked', value == 0);
+        $.toast({
+          heading: 'Error!',
+          text: response.msg,
+          icon: 'error'
+        });
+        return false;
+      }
+      $.toast({
+        heading: 'Success!',
+        text: response.msg,
+        icon: 'success'
+      });
+    }
+  });
+});
+
+// Multiple Submit checkbox (Contributors tab) - store the 1/0 state per contributor
+$('body').on('change', '.multiple-submit-check', function(){
+  var elem = $(this);
+  var user_id = elem.val();
+  var value = elem.is(':checked') ? 1 : 0;
+
+  elem.prop('disabled', true);
+  ajaxData['user_id'] = user_id;
+  ajaxData['value'] = value;
+
+  $.ajax({
+    url: '<?php echo base_url(); ?>users/save_multiple_submit',
+    type: 'POST',
+    dataType: 'json',
+    data: ajaxData,
+    complete: function(data) {
+      elem.prop('disabled', false);
+      var csrfData = JSON.parse(data.responseText);
+      ajaxData[csrfData.csrfName] = csrfData.csrfHash;
+      if(csrfData.csrfName && $('input[name="' + csrfData.csrfName + '"]').length > 0) {
+        $('input[name="' + csrfData.csrfName + '"]').val(csrfData.csrfHash);
+      }
+    },
+    error: function() {
+      // put the checkbox back the way it was so it matches the unsaved state
+      elem.prop('checked', value == 0);
+      $.toast({
+        heading: 'Network Error!',
+        text: 'Could not establish connection to server. Please refresh the page and try again.',
+        icon: 'error'
+      });
+    },
+    success: function(response){
+      if(response.status == 0) {
+        elem.prop('checked', value == 0);
+        $.toast({
+          heading: 'Error!',
+          text: response.msg,
+          icon: 'error'
+        });
+        return false;
+      }
+      $.toast({
+        heading: 'Success!',
+        text: response.msg,
+        icon: 'success'
+      });
+    }
+  });
+});
 
 // Activating and Deactivating User
 $('body').on('click', '.activation', function(){

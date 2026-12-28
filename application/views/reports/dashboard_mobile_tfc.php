@@ -11,7 +11,8 @@
         <link rel="stylesheet" href="<?php echo base_url(); ?>include/assets/css/jquery.toast.min.css">
         <link rel="stylesheet" href="<?php echo base_url(); ?>include/assets/css/sweetalert.css">
         <link rel="stylesheet" href="<?php echo base_url(); ?>include/assets/css/style.css">
-    
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css">
+
         <script src="<?php echo base_url(); ?>include/assets/js/jquery.slim.min.js"></script>
         <script src="<?php echo base_url(); ?>include/js/jquery-3.5.1.min.js"></script>
         <script src="<?php echo base_url(); ?>include/assets/js/popper.min.js"></script>
@@ -24,12 +25,12 @@
         <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 
-<script src="https://code.highcharts.com/highcharts.js"></script>
-    <script src="https://code.highcharts.com/modules/exporting.js"></script>
-    <script src="https://code.highcharts.com/modules/heatmap.js"></script>
-    <script src="https://code.highcharts.com/modules/export-data.js"></script>
-    <script src="https://code.highcharts.com/modules/accessibility.js"></script>
-    <script src="https://code.highcharts.com/modules/drilldown.js"></script>
+<script src="https://code.highcharts.com/11.3.0/highcharts.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/exporting.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/heatmap.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/export-data.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/accessibility.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/drilldown.js"></script>
     <!-- <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script> -->
     <link rel = "stylesheet" href = "http://cdn.leafletjs.com/leaflet-0.7.3/leaflet.css"/>
@@ -181,7 +182,97 @@
             width:140px !important;
             max-width:200px !important;
             overflow:auto !important;
-            white-space:normal !important; 
+            white-space:normal !important;
+        }
+        .select2-container .select2-selection--multiple {
+            min-height: calc(1.5em + 0.75rem + 2px);
+            border: 1px solid #ced4da;
+            border-radius: 0.25rem;
+        }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice {
+            background-color: #6d1024;
+            border-color: #6d1024;
+            color: #fff;
+            padding: 2px 8px;
+        }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+            color: #fff;
+            margin-right: 5px;
+        }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
+            color: #fff;
+            opacity: 0.7;
+        }
+        .select2-container--default .select2-results__option[aria-selected="true"] {
+            background-color: #fff;
+            color: #212529;
+            position: relative;
+            padding-right: 30px;
+        }
+        .select2-container--default .select2-results__option[aria-selected="true"]::after {
+            content: "\2713";
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6d1024;
+            font-weight: bold;
+        }
+        .select2-container--default .select2-results__option--highlighted[aria-selected="true"] {
+            background-color: #6d1024;
+            color: #fff;
+        }
+        .select2-container--default .select2-results__option--highlighted[aria-selected="true"]::after {
+            color: #fff;
+        }
+        .condition-location-card {
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+        }
+        .condition-location-card h5 {
+            font-family: 'Open Sans';
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 12px;
+            color: #000;
+        }
+        .condition-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .condition-label {
+            flex: 0 0 160px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-right: 10px;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .condition-track {
+            flex: 1;
+            background: #f0f0f0;
+            border-radius: 4px;
+            height: 18px;
+            overflow: hidden;
+        }
+        .condition-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+        .condition-pct {
+            flex: 0 0 55px;
+            text-align: right;
+            font-weight: 600;
+            margin-left: 8px;
+            font-size: 13px;
         }
     </style>
     <div class="container-fluid">
@@ -248,26 +339,25 @@
                                                     <div class="col-sm-12 col-md-6 col-lg-4">
                                                         <div class="form-group my-3">
                                                             <label for="" class="label-text">UAI<span class="text-danger"> *</span></label>
-                                                            <select class="form-control selectpicker" id="uai_id" name="uai_id" multiple>
-                                                                <option value="">Select UAI</option>
+                                                            <select class="form-control select2-market" id="uai_id" name="uai_id" multiple>
                                                             </select>
                                                         </div>
                                                     </div>
                                                     <div class="col-sm-12 col-md-6 col-lg-4">
                                                         <div class="form-group my-3">
-                                                            <label for="" class="label-text">Timeline</label>
+                                                            <label for="" class="label-text">Reporting Period</label>
                                                             <select class="form-control" id="timeline_id" name="timeline_id">
-                                                                <option value="">Select Timeline</option>
                                                                 <?php
                                                                     // Get the current month and year
                                                                     $currentMonth = date('m');
                                                                     $currentYear = date('Y');
 
-                                                                    // Loop to generate options for the latest six months
+                                                                    // Loop to generate options for the latest six months; current month defaults selected
                                                                     for ($i = 0; $i < 6; $i++) {
                                                                         $monthText = date('F Y', mktime(0, 0, 0, $currentMonth - $i, 1, $currentYear));
                                                                         $monthValue = date('Y-m', mktime(0, 0, 0, $currentMonth - $i, 1, $currentYear));
-                                                                        echo "<option value='$monthValue'>$monthText</option>";
+                                                                        $selected = $i == 0 ? ' selected="selected"' : '';
+                                                                        echo "<option value='$monthValue'$selected>$monthText</option>";
                                                                     }
                                                                     ?>
                                                             </select>
@@ -296,14 +386,19 @@
         </div>
     </div>
     <script src="https://code.jquery.com/jquery-3.6.4.js"></script>
-    <script src="https://code.highcharts.com/modules/exporting.js"></script>
-<script src="https://code.highcharts.com/modules/export-data.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+    <script src="https://code.highcharts.com/11.3.0/modules/exporting.js"></script>
+<script src="https://code.highcharts.com/11.3.0/modules/export-data.js"></script>
 
 <script>
     $(function(){
         // getSurveyDeatilsViewT1();
-        // $( '.selectpicker' ).multiselect();
-
+        $('#uai_id').select2({
+            placeholder: 'Select UAI',
+            allowClear: true,
+            width: '100%',
+            closeOnSelect: false
+        });
         loginrole = 1;
 	});
     var user_id = <?php echo $this->uri->segment(3)?>;
@@ -323,6 +418,7 @@
 
 	 $('#country_id').on('change', function(){
         var country_id=$(this).val();
+        $('.div_survey_deatils_view').html('<b>Please select Country and UAI filters</b>');
         if(country_id != '')
         {
             // $.ajax('<?=base_url()?>/reports/getClusterByCountry', {
@@ -337,7 +433,8 @@
                 type: 'POST',  // http method
                 data: { country_id: country_id },  // data to submit
                 success: function (data) {
-                    $('#uai_id').html(data);
+                    $('#uai_id').html(data).find('option[value=""]').remove();
+                    $('#uai_id').val(null).trigger('change');
                 }
             });
             // $.ajax('<?=base_url()?>reports/getMarketsByUaiCountry1', {
@@ -363,12 +460,13 @@
      });
      $('#uai_id').on('change', function(){
         var uai_id=$(this).val();
+        $('.div_survey_deatils_view').html('<b>Please select Country and UAI filters</b>');
         var country_id=$('select[name="country_id"]').val();
         if(uai_id != '' && country_id != '')
         {
             if(uai_id.length>3){
                 alert("Max UAI's you can select is only 3");
-                $('#uai_id').val("");
+                $('#uai_id').val(null).trigger('change');
                 $('.get_data').css("background-color","rgb(147, 148, 150)");
                 $('.get_data').prop("disabled",true);
             }else{
@@ -379,6 +477,9 @@
             $('.get_data').css("background-color","rgb(147, 148, 150)");
 			$('.get_data').prop("disabled",true);
         }
+     });
+     $('#timeline_id').on('change', function(){
+        $('.div_survey_deatils_view').html('<b>Please select Country and UAI filters</b>');
      });
 	 $('#cluster_id').on('change', function(){
         var cluster_id=$(this).val();
@@ -468,6 +569,16 @@
 
         /*  Sagar wrote code for loading dashboards from here*/
 
+        var COUNTRY_CURRENCY = {
+            '1': 'ETB', // Ethiopia
+            '2': 'KES', // Kenya
+            '3': 'NGN', // Nigeria
+            '4': 'INR'  // India
+        };
+        function getCurrencyCode(country_id){
+            return COUNTRY_CURRENCY[country_id] || 'Local Currency';
+        }
+
         function getSurveyDeatilsViewT1(){
             // alert("called");
             // showLoader();
@@ -539,9 +650,8 @@
                                             <div class="col-sm-12 col-md-12 col-lg-12">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
-                                                        <h4 class="chart-title">Current Condition (Percentage)</h4>
-                                                        <div class="map_height" id="current_condition"
-                                                            style="width:100%;height: 260px;">
+                                                        <h4 class="chart-title">Pasture Right Now</h4>
+                                                        <div id="current_condition" style="width:100%;">
                                                         </div>
                                                     </div>
                                                 </div>
@@ -561,7 +671,7 @@
                                             <div class="col-sm-12 col-md-12 col-lg-12">
                                                 <div class="card border-0 card-shadow">
                                                     <div class="card-body">
-                                                        <h4 class="chart-title">Dry Fodder</h4>
+                                                        <h4 class="chart-title">Dry Fodder Price Trends</h4>
                                                         <div class="map_height" id="bale_dry_fodder"
                                                             style="width:100%;height: 260px;">
                                                         </div>
@@ -573,9 +683,9 @@
                             </div>                            
                                 `;
                             $('.div_survey_deatils_view').html(HTML_GENERAL);
-                            monthsimple_grouped_barchart('current_condition', response.fielddata_current_condition, response.uai_names, 'Number');
-                            monthsimple_grouped_barchart('current_forage_condition', response.fielddata_current_forage_condition, response.uai_names, 'Number');
-                            line_graph('bale_dry_fodder', response.fielddata_bale_dry_fodder, response.week_name_list, 'Number');
+                            render_condition_cards_horizontal('current_condition', response.fielddata_current_condition, response.uai_names);
+                            monthsimple_grouped_barchart('current_forage_condition', response.fielddata_current_forage_condition, response.uai_names, 'Percentage of Observations (%)');
+                            line_graph('bale_dry_fodder', response.fielddata_bale_dry_fodder, response.week_name_list, 'Price (' + getCurrencyCode(country_id) + ')');
                             // monthsimple_grouped_barchart('sheep_births', response.fielddata_sheep_births, response.uai_names, 'Number');
                             
                             
@@ -605,6 +715,10 @@
                     series: []
                 });
             } else {
+                // Skip zero-value points instead of plotting them flat on the axis
+                data = data.map(series => Object.assign({}, series, {
+                    data: series.data.map(value => (value === 0 ? null : value))
+                }));
                 Highcharts.chart(divid, {
 
                     // title: {
@@ -619,7 +733,7 @@
                     },
                     yAxis: {
                         title: {
-                            text: 'in Local Currency'
+                            text: yaxis_units
                         }
                     },
 
@@ -639,6 +753,7 @@
 
                     plotOptions: {
                         series: {
+                            connectNulls: false,
                             label: {
                                 connectorAllowed: false
                             },
@@ -678,7 +793,20 @@
         }
 
         function monthsimple_grouped_barchart(divid, data, categories, yaxis_units){
-            
+
+            // Skip categories (e.g. UAIs/locations) where every series is 0 - nothing to show for them
+            var keepIndexes = [];
+            for (var ci = 0; ci < categories.length; ci++) {
+                var hasValue = data.some(function(series){ return !!series.data[ci]; });
+                if (hasValue) keepIndexes.push(ci);
+            }
+            if (keepIndexes.length !== categories.length) {
+                categories = keepIndexes.map(function(ci){ return categories[ci]; });
+                data = data.map(function(series){
+                    return Object.assign({}, series, { data: keepIndexes.map(function(ci){ return series.data[ci]; }) });
+                });
+            }
+
             var ftype= '';
             if(divid =='average_liters_milk_per_day' ||divid =='average_Selling_Price' ){
                 ftype= '{point.y:.1f}';
@@ -687,7 +815,7 @@
             }
              // Assuming your graph data is stored in an array called 'data'
             // Check if all values in the array are zeros
-            const isAllZeros = data.every(code => code.data.every(value => value === 0));
+            const isAllZeros = categories.length === 0 || data.every(code => code.data.every(value => value === 0));
 
             if (isAllZeros) {
                 
@@ -781,6 +909,66 @@
                 cData.data = cData.data.map((d,i) => +((d/totalData[i]) * 100).toFixed(2));
                 return cData;
             })
+        }
+
+        var CONDITION_COLORS = {
+            'very scarce': '#F53F3F',
+            'somewhat scarce': '#FF7D00',
+            'available': '#FADB14',
+            'somewhat plenty': '#8BC34A',
+            'very plenty': '#1E9E5A'
+        };
+        var CONDITION_COLOR_FALLBACK = ['#7cb5ec', '#434348', '#90ed7d', '#f7a35c', '#8085e9'];
+
+        function getConditionColor(name, index){
+            var key = (name || '').toString().trim().toLowerCase();
+            return CONDITION_COLORS[key] || CONDITION_COLOR_FALLBACK[index % CONDITION_COLOR_FALLBACK.length];
+        }
+
+        function escapeHtml(text){
+            return $('<div>').text(text == null ? '' : text).html();
+        }
+
+        function render_condition_cards_horizontal(divid, data, categories){
+            var container = $('#' + divid);
+
+            // Skip locations where every condition is 0 - nothing to show for them
+            var keepIndexes = [];
+            for(var ci = 0; ci < categories.length; ci++){
+                var hasValue = data.some(function(series){ return !!series.data[ci]; });
+                if(hasValue) keepIndexes.push(ci);
+            }
+            if(keepIndexes.length === 0){
+                container.html('<p class="text-center" style="padding:40px 0;color:#888;">Data not available</p>');
+                return;
+            }
+            if(keepIndexes.length !== categories.length){
+                categories = keepIndexes.map(function(ci){ return categories[ci]; });
+                data = data.map(function(series){
+                    return Object.assign({}, series, { data: keepIndexes.map(function(ci){ return series.data[ci]; }) });
+                });
+            }
+
+            var pctData = chartPercentageData(data);
+            var html = '';
+            for(var i = 0; i < categories.length; i++){
+                html += '<div class="condition-location-card"><h5>' + escapeHtml(categories[i]) + '</h5>';
+                for(var s = 0; s < pctData.length; s++){
+                    var seriesName = pctData[s].name;
+                    var value = pctData[s].data[i];
+                    if(!value || isNaN(value)){
+                        value = 0;
+                    }
+                    var color = getConditionColor(seriesName, s);
+                    html += '<div class="condition-row">' +
+                                '<div class="condition-label" style="background-color:' + color + ';">' + escapeHtml(seriesName) + '</div>' +
+                                '<div class="condition-track"><div class="condition-fill" style="width:' + value + '%;background-color:' + color + ';"></div></div>' +
+                                '<div class="condition-pct">' + value + '%</div>' +
+                            '</div>';
+                }
+                html += '</div>';
+            }
+            container.html(html);
         }
 
         function monthsimple_piechart(divid, data, yaxis_units){

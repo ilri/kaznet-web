@@ -13,8 +13,9 @@ class Users extends CI_Controller {
 		$this->load->model('Helper_model');
 		// $session_allowed = $this->Auth_model->match_account_activity();
 		// if(!$session_allowed) redirect($baseurl.'auth/logout');
-		
+
         $this->load->model('FormModel');
+		$this->load->library('fcm_lib');
 	}
 
 	public function index(){
@@ -264,7 +265,24 @@ class Users extends CI_Controller {
 		$disseminations = $this->User_model->all_users_without_status(array(), array(9));
 		$result['disseminations'] = $disseminations;
 
-		
+		// Current "Multiple Transact" / "Multiple Submit" flags for each contributor, keyed
+		// by user_id, so the checkboxes in the Contributors tab render in their saved state
+		$multiple_transact_map = array();
+		$multiple_submit_map = array();
+		if($this->db->table_exists('tbl_contributor_flags')) {
+			$has_submit_column = $this->db->field_exists('is_multiple_submit', 'tbl_contributor_flags');
+			$select = $has_submit_column ? 'user_id, is_multiple_transact, is_multiple_submit' : 'user_id, is_multiple_transact';
+			$mt_rows = $this->db->select($select)
+								->get('tbl_contributor_flags')->result_array();
+			foreach($mt_rows as $mt_row) {
+				$multiple_transact_map[$mt_row['user_id']] = (int)$mt_row['is_multiple_transact'];
+				$multiple_submit_map[$mt_row['user_id']] = $has_submit_column ? (int)$mt_row['is_multiple_submit'] : 0;
+			}
+		}
+		$result['multiple_transact_map'] = $multiple_transact_map;
+		$result['multiple_submit_map'] = $multiple_submit_map;
+
+
         $postData_ = array(
             "page_no" => 1,
             "status" => 1,
@@ -277,6 +295,159 @@ class Users extends CI_Controller {
 		$this->load->view('menu',$menu_result);
 		$this->load->view('user/manage', $result);
 		$this->load->view('footer');
+	}
+
+	/**
+	 * Save the "Multiple Transact" checkbox state for one contributor from the
+	 * Manage User > Contributors tab. Keeps a single row per user_id: 1 when the
+	 * box is checked, 0 when unchecked. Inserts on the first toggle, updates after.
+	 */
+	public function save_multiple_transact(){
+		date_default_timezone_set("UTC");
+
+		$result = array(
+			'csrfName' => $this->security->get_csrf_token_name(),
+			'csrfHash' => $this->security->get_csrf_hash(),
+			'status'   => 0
+		);
+
+		if($this->session->userdata('login_id') == '') {
+			$result['session_err'] = 1;
+			$result['msg'] = 'Your session has expired. Please login and try again.';
+			echo json_encode($result);
+			exit();
+		}
+
+		$user_id = $this->input->post('user_id');
+		$value   = $this->input->post('value') == 1 ? 1 : 0;
+
+		if(!$user_id || !ctype_digit((string)$user_id)) {
+			$result['msg'] = 'Invalid contributor. Please refresh the page and try again.';
+			echo json_encode($result);
+			exit();
+		}
+
+		// The box is only shown against contributors, keep it that way for a crafted post
+		$contributorDetails = $this->db->select('user_id, first_name, last_name')
+									   ->where('user_id', $user_id)->where('role_id', 8)
+									   ->get('tbl_users')->row_array();
+		if(empty($contributorDetails)) {
+			$result['msg'] = 'Invalid contributor. Please refresh the page and try again.';
+			echo json_encode($result);
+			exit();
+		}
+
+		if(!$this->db->table_exists('tbl_contributor_flags')) {
+			$result['msg'] = 'The multiple transact table is not set up yet.';
+			echo json_encode($result);
+			exit();
+		}
+
+		$login_id = $this->session->userdata('login_id');
+		$now = date('Y-m-d H:i:s');
+
+		$existing = $this->db->where('user_id', $user_id)
+							 ->get('tbl_contributor_flags')->row_array();
+
+		if(!empty($existing)) {
+			$this->db->where('user_id', $user_id)->update('tbl_contributor_flags', array(
+				'is_multiple_transact' => $value,
+				'updated_by'   => $login_id,
+				'updated_date' => $now
+			));
+		} else {
+			$this->db->insert('tbl_contributor_flags', array(
+				'user_id' => $user_id,
+				'is_multiple_transact' => $value,
+				'added_by'   => $login_id,
+				'added_date' => $now
+			));
+		}
+
+		$this->notify_contributor_flag_change($user_id, $contributorDetails, 'Multiple Transact', $value);
+
+		$result['status'] = 1;
+		$result['value']  = $value;
+		$result['msg'] = $value ? 'Marked for multiple transact.' : 'Removed from multiple transact.';
+		echo json_encode($result);
+		exit();
+	}
+
+	/**
+	 * Save the "Multiple Submit" checkbox state for one contributor from the
+	 * Manage User > Contributors tab. Shares tbl_contributor_flags (one
+	 * row per user_id) with the "Multiple Transact" flag, just a different column.
+	 */
+	public function save_multiple_submit(){
+		date_default_timezone_set("UTC");
+
+		$result = array(
+			'csrfName' => $this->security->get_csrf_token_name(),
+			'csrfHash' => $this->security->get_csrf_hash(),
+			'status'   => 0
+		);
+
+		if($this->session->userdata('login_id') == '') {
+			$result['session_err'] = 1;
+			$result['msg'] = 'Your session has expired. Please login and try again.';
+			echo json_encode($result);
+			exit();
+		}
+
+		$user_id = $this->input->post('user_id');
+		$value   = $this->input->post('value') == 1 ? 1 : 0;
+
+		if(!$user_id || !ctype_digit((string)$user_id)) {
+			$result['msg'] = 'Invalid contributor. Please refresh the page and try again.';
+			echo json_encode($result);
+			exit();
+		}
+
+		// The box is only shown against contributors, keep it that way for a crafted post
+		$contributorDetails = $this->db->select('user_id, first_name, last_name')
+									   ->where('user_id', $user_id)->where('role_id', 8)
+									   ->get('tbl_users')->row_array();
+		if(empty($contributorDetails)) {
+			$result['msg'] = 'Invalid contributor. Please refresh the page and try again.';
+			echo json_encode($result);
+			exit();
+		}
+
+		if(!$this->db->table_exists('tbl_contributor_flags') ||
+		   !$this->db->field_exists('is_multiple_submit', 'tbl_contributor_flags')) {
+			$result['msg'] = 'The multiple submit column is not set up yet.';
+			echo json_encode($result);
+			exit();
+		}
+
+		$login_id = $this->session->userdata('login_id');
+		$now = date('Y-m-d H:i:s');
+
+		$existing = $this->db->where('user_id', $user_id)
+							 ->get('tbl_contributor_flags')->row_array();
+
+		if(!empty($existing)) {
+			$this->db->where('user_id', $user_id)->update('tbl_contributor_flags', array(
+				'is_multiple_submit' => $value,
+				'updated_by'   => $login_id,
+				'updated_date' => $now
+			));
+		} else {
+			$this->db->insert('tbl_contributor_flags', array(
+				'user_id' => $user_id,
+				'is_multiple_submit' => $value,
+				'added_by'   => $login_id,
+				'added_date' => $now
+			));
+		}
+
+		$this->notify_contributor_flag_change($user_id, $contributorDetails, 'Multiple Submit', $value);
+
+		$result['status'] = 1;
+		$result['value']  = $value;
+		$result['msg'] = $value ? 'Marked for multiple submit.' : 'Removed from multiple submit.';
+		echo json_encode($result);
+		exit();
 	}
 
 	function get_user_data(){
@@ -704,6 +875,658 @@ class Users extends CI_Controller {
 		$this->load->view('user/manage_contributer_location', $result);
 		$this->load->view('footer');
 	}
+	public function contributor_replacement(){
+		if(($this->session->userdata('login_id') == '')) {
+			$baseurl = base_url();
+			redirect($baseurl);
+		}
+
+		//user data for profile info
+		$this->load->model('Dynamicmenu_model');
+		$profile_details = $this->Dynamicmenu_model->user_data();
+		$menu_result = array('profile_details' => $profile_details);
+
+		$result = array();
+
+		$user_id = $this->session->userdata('login_id');
+
+		// Only the countries the logged in user is mapped to, product admin sees all
+		$this->db->select('lc.*, tul.country_id')->from('lkp_country as lc')->join('tbl_user_unit_location AS tul', 'tul.country_id = lc.country_id');
+		if($this->session->userdata('role') != 1){
+			$this->db->where('tul.user_id', $user_id);
+		}
+		$result['lkp_country'] = $this->db->where('lc.status', 1)->group_by('tul.country_id')->get()->result_array();
+
+		$postData_ = array(
+			"page_no" => 1,
+			"status" => 1,
+			"record_per_page" => 100,
+			"is_pagination" => false
+		);
+		$customData = $this->FormModel->get_all_forms_p($postData_);
+		$this->load->view('header');
+		$this->load->view('sidebar', ['customData' => $customData]);
+		$this->load->view('menu',$menu_result);
+		$this->load->view('user/contributor_replacement', $result);
+		$this->load->view('footer');
+	}
+
+	// Surveys whose records are counted as a task done for a household,
+	// they hold the household data_id in their respondent_data_id column
+	private $household_task_surveys = array(3, 4, 6, 8, 10, 12, 13, 14, 15);
+
+	// Surveys whose records are counted as a task done for a transect pasture,
+	// they hold the pasture data_id in their transect_pasture_data_id column
+	private $pasture_task_surveys = array(9);
+
+	// Surveys whose records are counted as a task done for a market,
+	// they hold the market id in their market_id column
+	private $market_task_surveys = array(5, 7, 11);
+
+	// Sub-method of attach_task_count
+	// Reads the survey names, a survey without a title falls back to "Survey <id>"
+	private function task_survey_names($surveys){
+		$this->db->select('id, title');
+		$this->db->from('form');
+		$this->db->where_in('id', $surveys);
+		$titles = $this->db->get()->result_array();
+
+		$names = array();
+		foreach($titles as $title) {
+			$names[$title['id']] = $title['title'];
+		}
+		foreach($surveys as $survey_id) {
+			if(empty($names[$survey_id])) {
+				$names[$survey_id] = 'Survey '.$survey_id;
+			}
+		}
+		return $names;
+	}
+
+	// The levels a location mapping is made of, a mapping holds either a uai with a
+	// sub location or a cluster, so the levels it does not use stay empty
+	private $location_levels = array('country_id', 'uai_id', 'sub_loc_id', 'cluster_id');
+
+	// Sub-method of get_replacement_details and replace_contributor
+	// The active location mappings of a contributer
+	private function contributer_locations($contributor_id){
+		$this->db->select($this->location_levels);
+		$this->db->from('tbl_user_unit_location');
+		$this->db->where('user_id', $contributor_id);
+		$this->db->where('status', 1);
+
+		return $this->db->get()->result_array();
+	}
+
+	// Sub-method of get_replacement_details and replace_contributor
+	// Limits the query in hand to the rows sitting on any one of the given locations,
+	// every level has to match so that a uai mapping never matches a cluster mapping
+	private function where_any_location($locations, $alias){
+		$this->db->group_start();
+		foreach($locations as $key => $location) {
+			$key === 0 ? $this->db->group_start() : $this->db->or_group_start();
+			foreach($this->location_levels as $level) {
+				if($location[$level] === NULL) {
+					$this->db->where($alias.'.'.$level.' IS NULL');
+				} else {
+					$this->db->where($alias.'.'.$level, $location[$level]);
+				}
+			}
+			$this->db->group_end();
+		}
+		$this->db->group_end();
+	}
+
+	/**
+	 * Verification status of a survey record, the survey data screen lists these
+	 * under its submitted, approved and rejected tabs.
+	 */
+	private function verification_states($pa_verified_status){
+		$states = array(1 => 'submitted', 2 => 'approved', 3 => 'rejected');
+
+		return isset($states[$pa_verified_status]) ? $states[$pa_verified_status] : '';
+	}
+
+	private function empty_task_count(){
+		return array('task_count' => 0, 'submitted' => 0, 'approved' => 0, 'rejected' => 0);
+	}
+
+	// Sub-method of get_replacement_details
+	// Adds the number of survey records captured against each record, along with
+	// the per survey breakdown that the drilldown popup is built from. Every record
+	// is matched to the surveys on $link_column, read from the record's $record_key.
+	private function attach_task_count($records, $surveys, $link_column, $contributor_id, $record_key = 'data_id'){
+		if(empty($records)) {
+			return $records;
+		}
+
+		$counts = array();
+		$data_ids = array_values(array_unique(array_filter(array_column($records, $record_key))));
+		if(!empty($data_ids)) {
+			foreach($surveys as $survey_id) {
+				$table = 'survey'.$survey_id;
+				// Skip a survey that is not deployed on this environment
+				if(!$this->db->table_exists($table) || !$this->db->field_exists($link_column, $table)) {
+					continue;
+				}
+				$this->db->select($link_column);
+				$this->db->select('pa_verified_status');
+				$this->db->select('COUNT(*) AS task_count', FALSE);
+				$this->db->from($table);
+				$this->db->where_in($link_column, $data_ids);
+				$this->db->where('status', 1);
+				// Only what this contributer captured. A market in particular is worked by
+				// several contributers, so without this the count would carry their records too
+				$this->db->where('user_id', $contributor_id);
+				$this->db->group_by(array($link_column, 'pa_verified_status'));
+				$rows = $this->db->get()->result_array();
+
+				// A record sits in the submitted, approved or rejected tab of the survey
+				// data screen depending on its verification status
+				foreach($rows as $row) {
+					$data_id = $row[$link_column];
+					$count = (int)$row['task_count'];
+
+					if(!isset($counts[$data_id][$survey_id])) {
+						$counts[$data_id][$survey_id] = $this->empty_task_count();
+					}
+
+					$counts[$data_id][$survey_id]['task_count'] += $count;
+					$state = $this->verification_states($row['pa_verified_status']);
+					if($state !== '') {
+						$counts[$data_id][$survey_id][$state] += $count;
+					}
+				}
+			}
+		}
+
+		$names = $this->task_survey_names($surveys);
+		foreach($records as $key => $record) {
+			$data_id = $record[$record_key];
+			$survey_counts = isset($counts[$data_id]) ? $counts[$data_id] : array();
+
+			$total = 0;
+			$breakdown = array();
+			foreach($surveys as $survey_id) {
+				if(empty($survey_counts[$survey_id]['task_count'])) {   // Nothing captured for this survey
+					continue;
+				}
+				$total += $survey_counts[$survey_id]['task_count'];
+				$breakdown[] = array_merge(
+					array(
+						'survey_id' => $survey_id,
+						'survey_name' => $names[$survey_id]
+					),
+					$survey_counts[$survey_id]
+				);
+			}
+
+			$records[$key]['task_total'] = $total;
+			$records[$key]['task_breakdown'] = $breakdown;
+		}
+		return $records;
+	}
+
+	/**
+	 * Get the household profiles and transect pastures that were added by the
+	 * selected contributer, used by the Contributor Replacement screen.
+	 */
+
+	public function get_replacement_details(){
+		date_default_timezone_set("UTC");
+		$baseurl = base_url();
+		$result = array(
+			'csrfHash' => $this->security->get_csrf_hash(),
+			'csrfName' => $this->security->get_csrf_token_name()
+		);
+
+		if($this->session->userdata('login_id') == '') {
+			if($_SERVER['REQUEST_METHOD'] === 'POST') {
+				$result['status'] = 0;
+				$result['session_err'] = 1;
+				$result['msg'] = 'Session Expired! Please login again to continue.';
+
+				echo json_encode($result);
+				exit();
+			} else {
+				redirect($baseurl);
+			}
+		}
+
+		$contributor_id = $this->input->post('contributor_id');
+		if(!$contributor_id || $contributor_id == '') {
+			$result['status'] = 0;
+			$result['msg'] = 'Please select a contributor to get the registered details.';
+
+			echo json_encode($result);
+			exit();
+		}
+
+		// Household profiles registered by the contributer, both the active and the
+		// deleted ones are listed and the status column tells them apart
+		$this->db->select('tru.data_id, tru.hhid, tru.mobile_number, tru.added_datetime, tru.status, tru.pa_verified_status');
+		$this->db->select("TRIM(CONCAT_WS(' ', tru.first_name, tru.last_name)) AS respondent_name", FALSE);
+		$this->db->select('lu.uai AS uai_name, ls.location_name AS sub_location_name, lcl.name AS cluster_name');
+		$this->db->from('tbl_respondent_users AS tru');
+		$this->db->join('lkp_uai AS lu', 'lu.uai_id = tru.uai_id', 'left');
+		$this->db->join('lkp_sub_location AS ls', 'ls.sub_loc_id = tru.sub_location_id', 'left');
+		$this->db->join('lkp_cluster AS lcl', 'lcl.cluster_id = tru.cluster_id', 'left');
+		$this->db->where('tru.added_by', $contributor_id);
+		$this->db->order_by('tru.id', 'DESC');
+		$respondents = $this->db->get()->result_array();
+		$respondents = $this->attach_task_count($respondents, $this->household_task_surveys, 'respondent_data_id', $contributor_id);
+
+		// Transect pastures registered by the contributer
+		$this->db->select('ttp.data_id, ttp.pasture_type, ttp.pasture_name, ttp.pasture_hhid, ttp.added_datetime, ttp.pa_verified_status');
+		$this->db->select('lu.uai AS uai_name, ls.location_name AS sub_location_name, lcl.name AS cluster_name');
+		$this->db->from('tbl_transect_pastures AS ttp');
+		$this->db->join('lkp_uai AS lu', 'lu.uai_id = ttp.uai_id', 'left');
+		$this->db->join('lkp_sub_location AS ls', 'ls.sub_loc_id = ttp.sub_location_id', 'left');
+		$this->db->join('lkp_cluster AS lcl', 'lcl.cluster_id = ttp.cluster_id', 'left');
+		$this->db->where('ttp.added_by', $contributor_id);
+		$this->db->where('ttp.status', 1);
+		$this->db->order_by('ttp.id', 'DESC');
+		$pastures = $this->db->get()->result_array();
+		$pastures = $this->attach_task_count($pastures, $this->pasture_task_surveys, 'transect_pasture_data_id', $contributor_id);
+
+		// A market is never registered by the contributer, it reaches them through a task
+		// assignment, so the markets they work on are read from their assignments
+		$this->db->distinct();
+		$this->db->select('sa.market_id, lm.name AS market_name');
+		$this->db->from('tbl_survey_assignee AS sa');
+		$this->db->join('lkp_market AS lm', 'lm.market_id = sa.market_id', 'left');
+		$this->db->where('sa.user_id', $contributor_id);
+		$this->db->where('sa.status', 1);
+		$this->db->where('sa.market_id IS NOT NULL');
+		$this->db->order_by('lm.name', 'ASC');
+		$markets = $this->db->get()->result_array();
+		$markets = $this->attach_task_count($markets, $this->market_task_surveys, 'market_id', $contributor_id, 'market_id');
+
+		// Location the contributer is mapped to at the moment. A mapping is stored either
+		// as a uai with a sub location or as a cluster, always under a country.
+		$this->db->distinct();
+		$this->db->select('lc.name AS country_name, lu.uai AS uai_name');
+		$this->db->select('ls.location_name AS sub_location_name, lcl.name AS cluster_name');
+		$this->db->select("CASE WHEN tuul.cluster_id IS NULL THEN 'UAI' ELSE 'Cluster' END AS location_type", FALSE);
+		$this->db->from('tbl_user_unit_location AS tuul');
+		$this->db->join('lkp_country AS lc', 'lc.country_id = tuul.country_id', 'left');
+		$this->db->join('lkp_uai AS lu', 'lu.uai_id = tuul.uai_id', 'left');
+		$this->db->join('lkp_sub_location AS ls', 'ls.sub_loc_id = tuul.sub_loc_id', 'left');
+		$this->db->join('lkp_cluster AS lcl', 'lcl.cluster_id = tuul.cluster_id', 'left');
+		$this->db->where('tuul.user_id', $contributor_id);
+		$this->db->where('tuul.status', 1);
+		$this->db->order_by('lc.name', 'ASC');
+		$locations = $this->db->get()->result_array();
+
+		// Contributers mapped to the very same location, they are the ones the selected
+		// contributer can be replaced with.
+		$selected_locations = $this->contributer_locations($contributor_id);
+
+		$other_contributors = array();
+		if(!empty($selected_locations)) {
+			$this->db->distinct();
+			$this->db->select('tuul.user_id');
+			$this->db->select("TRIM(CONCAT_WS(' ', tu.first_name, tu.last_name)) AS contributor_name", FALSE);
+			$this->db->from('tbl_user_unit_location AS tuul');
+			$this->db->join('tbl_users AS tu', 'tu.user_id = tuul.user_id');
+			$this->db->where('tuul.status', 1);
+			$this->db->where('tu.status', 1);
+			$this->db->where('tu.role_id', 8);
+			// only contributers whose profile has been approved (pa_verified_status = 2)
+			$this->db->where('tuul.user_id IN (SELECT user_id FROM tbl_user_profile WHERE pa_verified_status = 2)', NULL, FALSE);
+			$this->db->where('tuul.user_id !=', $contributor_id);
+			$this->where_any_location($selected_locations, 'tuul');
+			$this->db->order_by('contributor_name', 'ASC');
+			$other_contributors = $this->db->get()->result_array();
+		}
+
+		// Tasks currently assigned to the contributer, expired ones are ignored
+		$today = date("Y-m-d");
+
+		// A task is assigned once per respondent, so the same task comes back several
+		// times. The respondent is not shown here, distinct collapses those repeats.
+		$this->db->distinct();
+		$this->db->select('sa.survey_id, sa.start_date, sa.end_date');
+		$this->db->select('f.title AS task_name, f.type AS task_type');
+		$this->db->select('lc.name AS country_name, lcl.name AS cluster_name');
+		$this->db->select('lu.uai AS uai_name, ls.location_name AS sub_location_name, lm.name AS market_name');
+		$this->db->from('tbl_survey_assignee AS sa');
+		$this->db->join('form AS f', 'f.id = sa.survey_id', 'left');
+		$this->db->join('lkp_country AS lc', 'lc.country_id = sa.country_id', 'left');
+		$this->db->join('lkp_cluster AS lcl', 'lcl.cluster_id = sa.cluster_id', 'left');
+		$this->db->join('lkp_uai AS lu', 'lu.uai_id = sa.uai_id', 'left');
+		$this->db->join('lkp_sub_location AS ls', 'ls.sub_loc_id = sa.sub_loc_id', 'left');
+		$this->db->join('lkp_market AS lm', 'lm.market_id = sa.market_id', 'left');
+		$this->db->where('sa.user_id', $contributor_id);
+		$this->db->where('sa.status', 1);
+		$this->db->where('sa.start_date <=', $today);
+		$this->db->where('sa.end_date >=', $today);
+		// ordered by columns that are in the select list, distinct does not allow others
+		$this->db->order_by('sa.start_date', 'DESC');
+		$this->db->order_by('f.title', 'ASC');
+		$tasks = $this->db->get()->result_array();
+
+		$result['status'] = 1;
+		$result['locations'] = $locations;
+		$result['other_contributors'] = $other_contributors;
+		$result['respondents'] = $respondents;
+		$result['pastures'] = $pastures;
+		$result['markets'] = $markets;
+		$result['tasks'] = $tasks;
+
+		echo json_encode($result);
+		exit();
+	}
+
+	// Sub-method of replace_contributor
+	// Hands the rows of one table over to the new contributer and writes a log row for
+	// every record it moves. The records are read before the update, once it has run
+	// they no longer carry the old contributer and could not be listed any more.
+	// $filter, when given, is a closure that adds where clauses to keep the rows of an
+	// un-ticked household, market or pasture with the old contributer. It is applied
+	// the same way to the read and to the update so both act on the very same rows.
+	private function move_contributor_rows($table, $user_column, $pk_column, $batch, $filter = NULL){
+		// Skip a table that is not deployed on this environment
+		if(!$this->db->table_exists($table) || !$this->db->field_exists($user_column, $table)) {
+			return 0;
+		}
+
+		// Read once, up front, so the filter never has to run a metadata query while a
+		// query is half built
+		$fields = $this->db->list_fields($table);
+		$has_data_id = in_array('data_id', $fields);
+
+		$this->db->select($pk_column);
+		if($has_data_id) {
+			$this->db->select('data_id');
+		}
+		$this->db->from($table);
+		$this->db->where($user_column, $batch['old_user_id']);
+		if(is_callable($filter)) {
+			$filter($this->db, $fields);
+		}
+		$records = $this->db->get()->result_array();
+
+		if(empty($records)) {
+			return 0;
+		}
+
+		if($this->db->table_exists('tbl_contributor_replacement_log')) {
+			$log_rows = array();
+			foreach($records as $record) {
+				$log_rows[] = array(
+					'batch_id' => $batch['batch_id'],
+					'table_name' => $table,
+					'record_id' => $record[$pk_column],
+					'data_id' => $has_data_id ? $record['data_id'] : NULL,
+					'old_user_id' => $batch['old_user_id'],
+					'new_user_id' => $batch['new_user_id'],
+					'old_deactivated' => $batch['old_deactivated'],
+					'moved_by' => $batch['moved_by'],
+					'moved_datetime' => $batch['moved_datetime'],
+					'ip_address' => $batch['ip_address']
+				);
+			}
+			$this->db->insert_batch('tbl_contributor_replacement_log', $log_rows);
+		}
+
+		$this->db->where($user_column, $batch['old_user_id']);
+		if(is_callable($filter)) {
+			$filter($this->db, $fields);
+		}
+		$this->db->update($table, array($user_column => $batch['new_user_id']));
+
+		return count($records);
+	}
+
+	// Sub-method of replace_contributor
+	// Reads the ticked ids the screen sent for one table, "" means the table was shown
+	// with nothing ticked, a missing value means the table was not shown at all
+	private function replacement_selected_ids($field){
+		$raw = $this->input->post($field);
+		if(!is_string($raw) || $raw === '') {
+			return array();
+		}
+		$ids = array_map('trim', explode(',', $raw));
+		$ids = array_filter($ids, function($value){ return $value !== ''; });
+
+		return array_values(array_unique($ids));
+	}
+
+	// Sub-method of replace_contributor
+	// The ids of one table that must stay with the old contributer, that is the ids it
+	// owns now minus the ticked ones. Empty unless the table was actually shown.
+	private function replacement_excluded_ids($owned_ids, $selected_ids, $was_shown){
+		if(!$was_shown) {
+			return array();
+		}
+		return array_values(array_diff($owned_ids, $selected_ids));
+	}
+
+	// Sub-method of replace_contributor
+	// Adds "$column IS NULL OR $column NOT IN (...)" so the rows of an un-ticked record
+	// are left behind while rows that carry no such link still move
+	private function where_keep_excluded($db, $column, $excluded_ids){
+		if(empty($excluded_ids)) {
+			return;
+		}
+		$db->group_start();
+		$db->where($column.' IS NULL', NULL, FALSE);
+		$db->or_where_not_in($column, $excluded_ids);
+		$db->group_end();
+	}
+
+	/**
+	 * Hand everything a contributer owns over to another contributer of the same
+	 * location, and de-activate the old one when that was asked for. The whole move
+	 * runs in one transaction, so a failure anywhere leaves the old contributer
+	 * untouched and still active.
+	 */
+	public function replace_contributor(){
+		date_default_timezone_set("UTC");
+		$baseurl = base_url();
+		$result = array(
+			'csrfHash' => $this->security->get_csrf_hash(),
+			'csrfName' => $this->security->get_csrf_token_name()
+		);
+
+		if($this->session->userdata('login_id') == '') {
+			if($_SERVER['REQUEST_METHOD'] === 'POST') {
+				$result['status'] = 0;
+				$result['session_err'] = 1;
+				$result['msg'] = 'Session Expired! Please login again to continue.';
+
+				echo json_encode($result);
+				exit();
+			} else {
+				redirect($baseurl);
+			}
+		}
+
+		$contributor_id = $this->input->post('contributor_id');
+		$replacement_id = $this->input->post('replacement_contributor_id');
+		$deactivate = $this->input->post('deactivate_old_contributor') == 1;
+
+		$result['status'] = 0;
+		if(!$contributor_id || !$replacement_id) {
+			$result['msg'] = 'Please select both the current and the new contributor.';
+
+			echo json_encode($result);
+			exit();
+		}
+
+		if($contributor_id == $replacement_id) {
+			$result['msg'] = 'The new contributor has to be someone other than the current one.';
+
+			echo json_encode($result);
+			exit();
+		}
+
+		// The new contributer has to be an active, approved contributer, the screen only
+		// offers such users but the check is repeated here because the post can say anything
+		$replacement = $this->db->where('user_id', $replacement_id)->where('role_id', 8)
+								->where('status', 1)
+								->where('user_id IN (SELECT user_id FROM tbl_user_profile WHERE pa_verified_status = 2)', NULL, FALSE)
+								->get('tbl_users')->row_array();
+		if(empty($replacement)) {
+			$result['msg'] = 'The selected new contributor is not an active, approved contributor.';
+
+			echo json_encode($result);
+			exit();
+		}
+
+		// ... and has to sit on one of the locations of the contributer being replaced
+		$locations = $this->contributer_locations($contributor_id);
+		$shares_location = FALSE;
+		if(!empty($locations)) {
+			$this->db->from('tbl_user_unit_location AS tuul');
+			$this->db->where('tuul.user_id', $replacement_id);
+			$this->db->where('tuul.status', 1);
+			$this->where_any_location($locations, 'tuul');
+			$shares_location = $this->db->count_all_results() > 0;
+		}
+
+		if(!$shares_location) {
+			$result['msg'] = 'The new contributor is not mapped to the location of the current contributor.';
+
+			echo json_encode($result);
+			exit();
+		}
+
+		// The screen sends the ticked households, markets and pastures. Anything owned but
+		// not ticked has to stay with the old contributer, so it is worked out here and
+		// handed to the move as a filter. A table that was not shown sends no total and
+		// keeps its old behaviour of moving everything.
+		$total_of = function($field){
+			$value = $this->input->post($field);
+			return is_scalar($value) ? (int)$value : 0;
+		};
+		$household_shown = $total_of('household_total') > 0;
+		$market_shown = $total_of('market_total') > 0;
+		$pasture_shown = $total_of('pasture_total') > 0;
+
+		$selected_household_ids = $this->replacement_selected_ids('household_data_ids');
+		$selected_market_ids = $this->replacement_selected_ids('market_ids');
+		$selected_pasture_ids = $this->replacement_selected_ids('pasture_data_ids');
+
+		// Households the contributer owns now, deleted ones included, the screen lists them
+		$owned_household_ids = array_values(array_filter(array_column(
+			$this->db->select('data_id')->where('added_by', $contributor_id)->get('tbl_respondent_users')->result_array(),
+			'data_id'
+		), function($value){ return $value !== NULL && $value !== ''; }));
+
+		$owned_pasture_ids = array_values(array_filter(array_column(
+			$this->db->select('data_id')->where('added_by', $contributor_id)->where('status', 1)->get('tbl_transect_pastures')->result_array(),
+			'data_id'
+		), function($value){ return $value !== NULL && $value !== ''; }));
+
+		$owned_market_ids = array_values(array_filter(array_column(
+			$this->db->distinct()->select('market_id')->where('user_id', $contributor_id)
+				->where('status', 1)->where('market_id IS NOT NULL', NULL, FALSE)
+				->get('tbl_survey_assignee')->result_array(),
+			'market_id'
+		), function($value){ return $value !== NULL && $value !== ''; }));
+
+		$excluded_household_ids = $this->replacement_excluded_ids($owned_household_ids, $selected_household_ids, $household_shown);
+		$excluded_pasture_ids = $this->replacement_excluded_ids($owned_pasture_ids, $selected_pasture_ids, $pasture_shown);
+		$excluded_market_ids = $this->replacement_excluded_ids($owned_market_ids, $selected_market_ids, $market_shown);
+
+		// A partial move leaves some records with the old contributer, so it can never
+		// also de-activate them
+		$is_partial = !empty($excluded_household_ids) || !empty($excluded_pasture_ids) || !empty($excluded_market_ids);
+		$deactivate_skipped = FALSE;
+		if($is_partial && $deactivate) {
+			$deactivate = FALSE;
+			$deactivate_skipped = TRUE;
+		}
+
+		// Filters that keep the rows of an un-ticked household, market or pasture behind.
+		// The same household data_id is used as respondent_data_id in the survey tables
+		// and as respondent_id in the assignee table.
+		$keep = function($db, $fields, $column, $ids) {
+			if(in_array($column, $fields)) {
+				$this->where_keep_excluded($db, $column, $ids);
+			}
+		};
+
+		$filter_respondents = function($db, $fields) use ($keep, $excluded_household_ids){
+			$keep($db, $fields, 'data_id', $excluded_household_ids);
+		};
+		$filter_pastures = function($db, $fields) use ($keep, $excluded_pasture_ids){
+			$keep($db, $fields, 'data_id', $excluded_pasture_ids);
+		};
+		$filter_assignee = function($db, $fields) use ($keep, $excluded_household_ids, $excluded_market_ids){
+			$keep($db, $fields, 'respondent_id', $excluded_household_ids);
+			$keep($db, $fields, 'market_id', $excluded_market_ids);
+		};
+		$filter_survey = function($db, $fields) use ($keep, $excluded_household_ids, $excluded_pasture_ids, $excluded_market_ids){
+			$keep($db, $fields, 'respondent_data_id', $excluded_household_ids);
+			$keep($db, $fields, 'transect_pasture_data_id', $excluded_pasture_ids);
+			$keep($db, $fields, 'market_id', $excluded_market_ids);
+		};
+
+		// Everything moved in one go shares a batch id, so the log of a single
+		// replacement can be read back as one piece
+		$batch = array(
+			'batch_id' => uniqid('rep', TRUE),
+			'old_user_id' => $contributor_id,
+			'new_user_id' => $replacement_id,
+			// the de-activation happens further down, but it only ever happens on a run
+			// that goes through, and a run that does not takes its log rows down with it
+			'old_deactivated' => $deactivate ? 1 : 0,
+			'moved_by' => $this->session->userdata('login_id'),
+			'moved_datetime' => date('Y-m-d H:i:s'),
+			'ip_address' => $this->input->ip_address()
+		);
+
+		$moved = array();
+		$this->db->trans_begin();
+
+		// Households and transect pastures are owned through added_by
+		$moved['households'] = $this->move_contributor_rows('tbl_respondent_users', 'added_by', 'id', $batch, $filter_respondents);
+		$moved['pastures'] = $this->move_contributor_rows('tbl_transect_pastures', 'added_by', 'id', $batch, $filter_pastures);
+
+		// Assigned tasks, both the running and the expired ones
+		$moved['tasks'] = $this->move_contributor_rows('tbl_survey_assignee', 'user_id', 'assignee_id', $batch, $filter_assignee);
+
+		// The captured survey records, one table per live survey
+		$moved['records'] = 0;
+		$surveys = $this->db->select('id')->where('status', 1)->get('form')->result_array();
+		foreach($surveys as $survey) {
+			$moved['records'] += $this->move_contributor_rows('survey'.$survey['id'], 'user_id', 'id', $batch, $filter_survey);
+		}
+
+		// Only once every move went through is the old contributer taken out of service
+		if($deactivate && $this->db->trans_status() !== FALSE) {
+			$this->db->where('user_id', $contributor_id)->update('tbl_users', array('status' => 0));
+		}
+
+		if($this->db->trans_status() === FALSE) {
+			$this->db->trans_rollback();
+
+			$result['msg'] = 'Could not move the data to the new contributor, nothing has been changed.';
+
+			echo json_encode($result);
+			exit();
+		}
+
+		$this->db->trans_commit();
+
+		$result['status'] = 1;
+		$result['batch_id'] = $batch['batch_id'];
+		$result['moved'] = $moved;
+		$result['deactivated'] = $deactivate;
+		$result['msg'] = 'Data moved to '.$replacement['first_name'].' '.$replacement['last_name'].'.';
+		if($deactivate) {
+			$result['msg'] .= ' The old contributor has been de-activated.';
+		} elseif($deactivate_skipped) {
+			$result['msg'] .= ' The old contributor still holds the records left unticked and has not been de-activated.';
+		}
+
+		echo json_encode($result);
+		exit();
+	}
+
 	public function manage_cluster_location(){
 		if(($this->session->userdata('login_id') == '')) {
 			$baseurl = base_url();
@@ -1090,6 +1913,95 @@ class Users extends CI_Controller {
 		die();
 	}
 
+	/**
+	 * Copy the locations currently mapped to a contributer into the history table
+	 * before they are removed, so that the old assignments can be displayed for reference.
+	 */
+	private function archive_contributer_locations($user_id, $country_id){
+		if(!$this->db->table_exists('tbl_user_unit_location_history')) {
+			return;
+		}
+
+		$this->db->where('user_id', $user_id)->where('country_id', $country_id);
+		$this->db->group_start()->where('sub_loc_id IS NOT NULL')->or_where('cluster_id IS NOT NULL')->group_end();
+		$oldLocations = $this->db->get('tbl_user_unit_location')->result_array();
+
+		if(count($oldLocations) === 0) {
+			return;
+		}
+
+		$historyInsertArray = array();
+		foreach ($oldLocations as $key => $location) {
+			array_push($historyInsertArray, array(
+				'user_id' => $location['user_id'],
+				'country_id' => $location['country_id'],
+				'uai_id' => $location['uai_id'],
+				'sub_loc_id' => $location['sub_loc_id'],
+				'cluster_id' => $location['cluster_id'],
+				'assigned_by' => $location['added_by'],
+				'assigned_datetime' => $location['added_datetime'],
+				'deactivated_by' => $this->session->userdata('login_id'),
+				'deactivated_datetime' => date('Y-m-d H:i:s'),
+				'ip_address' => $this->input->ip_address(),
+				'status' => 0
+			));
+		}
+
+		$this->db->insert_batch('tbl_user_unit_location_history', $historyInsertArray);
+	}
+
+	/**
+	 * Get the de-activated (previously assigned) locations of a contributer.
+	 */
+	public function get_inactive_locations(){
+		$result = array(
+			'csrfHash' => $this->security->get_csrf_hash(),
+			'csrfName' => $this->security->get_csrf_token_name()
+		);
+
+		if($this->session->userdata('login_id') == '') {
+			$result['session_err'] = 1;
+			$result['msg'] = 'Session Expired! Please login again to continue.';
+
+			echo json_encode($result);
+			exit();
+		}
+
+		$user_id = $this->input->post('user_id');
+		if(!$user_id || $user_id == '') {
+			$result['status'] = 0;
+			$result['msg'] = 'Invalid request. Please refresh the page and try again.';
+
+			echo json_encode($result);
+			exit();
+		}
+
+		$result['status'] = 1;
+		$result['locations'] = array();
+
+		// The history table is created by uploads/db/tbl_user_unit_location_history.sql
+		if(!$this->db->table_exists('tbl_user_unit_location_history')) {
+			echo json_encode($result);
+			exit();
+		}
+
+		$this->db->select('huul.history_id, huul.assigned_datetime, huul.deactivated_datetime');
+		$this->db->select('lc.name AS country_name, lu.uai AS uai_name, ls.location_name AS sub_location_name, lcl.name AS cluster_name');
+		$this->db->select('tu.username AS deactivated_by');
+		$this->db->from('tbl_user_unit_location_history AS huul');
+		$this->db->join('lkp_country AS lc', 'lc.country_id = huul.country_id', 'left');
+		$this->db->join('lkp_uai AS lu', 'lu.uai_id = huul.uai_id', 'left');
+		$this->db->join('lkp_sub_location AS ls', 'ls.sub_loc_id = huul.sub_loc_id', 'left');
+		$this->db->join('lkp_cluster AS lcl', 'lcl.cluster_id = huul.cluster_id', 'left');
+		$this->db->join('tbl_users AS tu', 'tu.user_id = huul.deactivated_by', 'left');
+		$this->db->where('huul.user_id', $user_id);
+		$this->db->order_by('huul.deactivated_datetime', 'DESC')->order_by('huul.history_id', 'DESC');
+		$result['locations'] = $this->db->get()->result_array();
+
+		echo json_encode($result);
+		exit();
+	}
+
 	public function map_contributer_location(){
 		try{
 			date_default_timezone_set("UTC");
@@ -1134,6 +2046,12 @@ class Users extends CI_Controller {
 					exit();
 				}
 			}
+			// Archive the currently mapped locations before they get replaced, so the
+			// previous assignments stay available as reference history
+			if($loc_type == 'uai' || $loc_type == 'cluster') {
+				$this->archive_contributer_locations($contributer, $country);
+			}
+
 			// Delete all previously assigned locations
 			if($loc_type == 'uai') {
 				$this->db->where('user_id', $contributer)->where('country_id', $country);
@@ -2388,6 +3306,40 @@ class Users extends CI_Controller {
 
 		echo json_encode($result);
 		exit();
+	}
+
+	/**
+	 * Notifies a single contributor immediately when their "Multiple Transact" /
+	 * "Multiple Submit" flag is checked or unchecked from Manage User > Contributors,
+	 * using the shared Fcm_lib (the same FCM HTTP v1 flow as Reports::verify_data()).
+	 */
+	private function notify_contributor_flag_change($user_id, $contributorDetails, $flag_label, $value){
+		$pushtoken = array();
+		$this->db->distinct()->select('token');
+		$this->db->where('user_id', $user_id);
+		$usertoken = $this->db->where('status', 1)->get('tbl_push_notification')->result_array();
+		foreach ($usertoken as $utoken) {
+			array_push($pushtoken, $utoken['token']);
+		}
+
+		if(count($pushtoken) == 0) {
+			return;
+		}
+
+		$status_text = $value ? 'enabled' : 'disabled';
+		$body = "Dear ".$contributorDetails['first_name']." ".$contributorDetails['last_name'].",\n
+		Your \"".$flag_label."\" setting has been ".$status_text." by the administrator.\n
+		Please sync the application to see the updated setting.";
+
+		$msg = array(
+			'body'    => (string) $body,
+			'title'   => (string) $flag_label.' '.$status_text,
+			'type'    => "data",
+			'vibrate' => "1",
+			'sound'   => "1",
+		);
+
+		$this->fcm_lib->send_to_tokens($pushtoken, $msg);
 	}
 
 	public function termsandconditions()

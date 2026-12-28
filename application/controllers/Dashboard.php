@@ -46,11 +46,14 @@ class Dashboard extends CI_Controller {
 		$menu_result = array('profile_details' => $profile_details);
 		$result =array();
 
-		$this->db->select('lc.*, tul.country_id')->from('lkp_country as lc')->join('tbl_user_unit_location AS tul', 'tul.country_id = lc.country_id');
-		if($this->session->userdata('role') != 1){
+		if($this->session->userdata('role') == 1 || $this->session->userdata('role') == 9){
+			$this->db->select('lc.*')->from('lkp_country as lc');
+			$result['lkp_country'] = $this->db->where('lc.status', 1)->get()->result_array();
+		} else {
+			$this->db->select('lc.*, tul.country_id')->from('lkp_country as lc')->join('tbl_user_unit_location AS tul', 'tul.country_id = lc.country_id');
 			$this->db->where('tul.user_id', $user_id);
+			$result['lkp_country'] = $this->db->where('lc.status', 1)->group_by('tul.country_id')->get()->result_array();
 		}
-		$result['lkp_country'] = $this->db->where('lc.status', 1)->group_by('tul.country_id')->get()->result_array();
 
 		$result['task_list'] = $this->db->select('id,title')->where('status', 1)->order_by('type')->get('form')->result_array();
 		$result['market_list'] = $this->db->select('*')->where('status', 1)->get('lkp_market')->result_array();
@@ -367,15 +370,7 @@ class Dashboard extends CI_Controller {
 			$end_date = $this->input->post('end_date');
 			
 			
-			$data = array(
-				'country_id' => $country_id,
-				'market_id' => $market_id,
-				'uai_id' => $uai_id,
-				'sub_location_id' => $sub_location_id,
-				'cluster_id' => $cluster_id,
-				'start_date' => $start_date,
-				'end_date' => $end_date
-			);
+			$data = array('country_id' => $country_id, 'market_id' => $market_id, 'uai_id' => $uai_id, 'sub_location_id' => $sub_location_id, 'cluster_id' => $cluster_id, 'start_date' => $start_date, 'end_date' => $end_date);
 			// $result['survey_id']=$survey_id;
 			$this->load->model('Dashboard_model');
 
@@ -461,60 +456,33 @@ class Dashboard extends CI_Controller {
 		// 	));
 		// 	exit();
 		// }else{
-
+			$this->load->model('Dashboard_model');
 			$country_id = $this->input->post('country_id');
 			$timeline_id = $this->input->post('timeline_id');
 			$sub_location_id = $this->input->post('sub_location_id');
 			$cluster_id = $this->input->post('cluster_id');
+			$uai_id = $this->input->post('uai_id');
 			$market_id = $this->input->post('market_id');
 			$start_date = $this->input->post('start_date');
 			$end_date = $this->input->post('end_date');
 			$user_id = $this->input->post('user_id');
-			
-			$this->db->select('*');
-			$this->db->from('lkp_market');
-			$this->db->where('status', 1);
+
+			$this->db->select('*')->from('lkp_market')->where('status', 1);
 			if(!empty($market_id)) {
 				$this->db->where_in('map_id', $market_id);
 			}
 			$formfield_options = $this->db->get()->result_array();
-			// print_r($this->db->last_query());exit();
 			$market_name_list = array();
 			foreach ($formfield_options as $option) {
 				$form_filed_id = $option['market_id'];
-				$form_filed_name = $option['name'];	
+				$form_filed_name = $option['name'];
 				array_push($market_name_list,$form_filed_id);
 			}
-			
 
-			$data = array(
-				'country_id' => $country_id,
-				'timeline_id' => $timeline_id,
-				'sub_location_id' => $sub_location_id,
-				'cluster_id' => $cluster_id,
-				'market_id' => $market_name_list,
-				'start_date' => $start_date,
-				'end_date' => $end_date
-			);
-			// $result['survey_id']=$survey_id;
-			$this->load->model('Dashboard_model');
-			// $market_name_list = array();
-			// if(!empty($data['market_id'])){
-			// 	$this->db->select('*');
-			// 	$this->db->from('lkp_market');
-			// 	$this->db->where('status', 1);
-			// 	if(!empty($data['market_id'])) {
-			// 		$this->db->where_in('market_id', $data['market_id']);
-			// 	}
-			// 	$formfield_options = $this->db->get()->result_array();
-			// 	// print_r($this->db->last_query());exit();
-			// 	foreach ($formfield_options as $option) {
-			// 		$form_filed_id = $option['market_id'];
-			// 		$form_filed_name = $option['name'];	
-			// 		array_push($market_name_list,$form_filed_name);
-			// 	}
-			// }
+			$data = array('country_id' => $country_id, 'timeline_id' => $timeline_id, 'sub_location_id' => $sub_location_id, 'cluster_id' => $cluster_id, 'uai_id' => $uai_id, 'market_id' => $market_name_list, 'start_date' => $start_date, 'end_date' => $end_date);
 			$week_name_list = array();
+			$valid_week_count = 0;
+			$today = new DateTime(date('Y-m-d'));
 			// Get the current year and month
             $currentYear = date('Y');
             $currentMonth = date('m');
@@ -525,14 +493,20 @@ class Dashboard extends CI_Controller {
             }else{
                 $firstDayOfMonth = date('Y-m-01', strtotime("$currentYear-$currentMonth-01"));
             }
-                
+
             // Get the last day of the current month
             $lastDayOfMonth = date('Y-m-t', strtotime($firstDayOfMonth));
+
+            // request never carries start_date/end_date here; derive them from timeline_id so the
+            // model's survey5 query is scoped to the selected month instead of all-time data
+            $data['start_date'] = $firstDayOfMonth;
+            $data['end_date'] = $lastDayOfMonth;
 
             // Convert the first and last day of the month to DateTime objects
             $startDate = new DateTime($firstDayOfMonth);
             $endDate = new DateTime($lastDayOfMonth);
-            
+
+            $today_str = $today->format('Y-m-d');
             $i=1;
             while ($startDate <= $endDate) {
                 // Output the week's start and end dates
@@ -542,50 +516,46 @@ class Dashboard extends CI_Controller {
                 $startDate->modify('+1 day');
                 $form_filed_name ='W'.$i.' '.date('M-y', strtotime($loop_Start_date));
                 // $weeknumber =date('W',strtotime($loop_Start_date));
+				// data collection is still in progress for the week that contains today
+				if($today_str >= $loop_Start_date && $today_str <= $loop_end_date){
+					$form_filed_name = 'Data collection ongoing';
+				}
 				array_push($week_name_list,$form_filed_name);
+				// block future weeks that haven't started yet
+				if(new DateTime($loop_Start_date) <= $today){
+					$valid_week_count++;
+				}
 				$i++;
 			}
+			$week_name_list = array_slice($week_name_list, 0, $valid_week_count);
+			
 			$body_conditions = array();
-			$this->db->select('*');
-			$this->db->from('lkp_lr_body_condition');
-			$this->db->where('status', 1);
-			$body_conditions_list = $this->db->get()->result_array();
+			$body_conditions_list = $this->db->select('*')->from('lkp_lr_body_condition')->where('status', 1)->get()->result_array();
 			foreach ($body_conditions_list as $bcvalue) {
 				array_push($body_conditions,$bcvalue['name']);
 			}
+			
 			$body_conditions1 = array();
-			$this->db->select('*');
-			$this->db->from('lkp_sr_body_condition');
-			$this->db->where('status', 1);
-			$body_conditions_list1 = $this->db->get()->result_array();
+			$body_conditions_list1 = $this->db->select('*')->from('lkp_sr_body_condition')->where('status', 1)->get()->result_array();
 			foreach ($body_conditions_list1 as $bcvalue1) {
 				array_push($body_conditions1,$bcvalue1['name']);
 			}
+
 			// $result['fielddata_camel_selling_price'] = $this->Dashboard_model->sheep_final_price_date_graph_array($data);
 			$result['market_name_list'] = $week_name_list;
 			$result['body_conditions'] = $body_conditions;
 			$result['body_conditions1'] = $body_conditions1;
+			
 			//inserting user search data in feedback table added by sagar on July 3rd 
-			$this->db->select('role_id');
-			$this->db->from('tbl_users');
-			$this->db->where('status', 1);
-			$this->db->where('user_id', $user_id);
+			$this->db->select('role_id')->from('tbl_users')->where('status', 1)->where('user_id', $user_id);
 			$user_id_list = $this->db->get()->row_array();  //checking if role is 9 dessimination role
 			if(isset($user_id_list)){
 				$user_id_role = $user_id_list['role_id'];
 				if($user_id_role==9 && !empty($market_id)){
 					$data['category']="Market Task";
 					foreach ($market_id as $value) {				
-						$insert_data = array(
-							'category' => $data['category'],
-							'country_id' => $data['country_id'],
-							'market_id' =>  $value,
-							'user_id' => $user_id,
-							'timeline' => $timeline_id,
-							'datetime' => date('Y-m-d H:i:s'),
-							'status' => 1
-						);
-						$insert_query = $this->db->insert('dissemination_role_report', $insert_data);
+						$insert_data = array('category' => $data['category'], 'country_id' => $data['country_id'], 'market_id' =>  $value, 'user_id' => $user_id, 'timeline' => $timeline_id, 'datetime' => date('Y-m-d H:i:s'), 'status' => 1);
+						$this->db->insert('dissemination_role_report', $insert_data);
 					}
 				}
 			}
@@ -608,81 +578,102 @@ class Dashboard extends CI_Controller {
 			$result['fielddata_cattle_animal_trade'] = $this->Dashboard_model->cattle_animal_trade_date_graph_array($data);
 			$result['fielddata_goats_animal_trade'] = $this->Dashboard_model->goats_animal_trade_date_graph_array($data);
 			$result['fielddata_sheep_animal_trade'] = $this->Dashboard_model->sheep_animal_trade_date_graph_array($data);
+
+			// week-based series: trim away the future weeks blocked above so they stay aligned with market_name_list
+			$week_based_keys = array(
+				'fielddata_camel_selling_price', 'fielddata_cattle_selling_price', 'fielddata_goats_selling_price', 'fielddata_sheep_selling_price',
+				'fielddata_camel_volumes', 'fielddata_cattle_volumes', 'fielddata_goats_volumes', 'fielddata_sheep_volumes',
+				'fielddata_camel_index_price', 'fielddata_cattle_index_price', 'fielddata_maize_index_price', 'fielddata_sugar_index_price', 'fielddata_rice_index_price'
+			);
+			foreach ($week_based_keys as $week_based_key) {
+				if (!empty($result[$week_based_key])) {
+					foreach ($result[$week_based_key] as &$series) {
+						$series['data'] = array_slice($series['data'], 0, $valid_week_count);
+					}
+					unset($series);
+				}
+			}
 		// }
 		$result['status'] = 1;
 		echo json_encode($result);
 		exit();
 	}
-	public function get_users_1_mobile_hh()
-	{
-			$country_id = $this->input->post('country_id');
-			$timeline_id = $this->input->post('timeline_id');
-			$uai_id = $this->input->post('uai_id');
-			$user_id = $this->input->post('user_id');
+
+	public function get_users_1_mobile_hh(){
+		$country_id = $this->input->post('country_id');
+		$timeline_id = $this->input->post('timeline_id');
+		$uai_id = $this->input->post('uai_id');
+		$user_id = $this->input->post('user_id');
 			
-			$data = array(
-				'country_id' => $country_id,
-				'timeline_id' => $timeline_id,
-				'uai_id' => $uai_id
-			);
-			// $result['survey_id']=$survey_id;
-			$this->load->model('Dashboard_model');
-			
-			$uai_names = array();
-			$this->db->select('*');
-			$this->db->from('lkp_uai');
-			if(!empty($data['uai_id'])) {
-				$this->db->where_in('uai_id', $data['uai_id']);
-			}
-			$this->db->where('country_id', $country_id);
-			$this->db->where('status', 1);
-			$uai_list1 = $this->db->get()->result_array();
-			foreach ($uai_list1 as $uvalue1) {
-				array_push($uai_names,$uvalue1['uai']);
-			}
-			//inserting user search data in feedback table added by sagar on July 3rd 
-			$this->db->select('role_id');
-			$this->db->from('tbl_users');
-			$this->db->where('status', 1);
-			$this->db->where('user_id', $user_id);
-			$user_id_list = $this->db->get()->row_array();  //checking if role is 9 dessimination role
-			if(isset($user_id_list)){
-				$user_id_role = $user_id_list['role_id'];
-				if($user_id_role==9 && !empty($uai_id)){
-					$data['category']="Household Task";
-					foreach ($uai_id as $value) {				
-						$insert_data = array(
-							'category' => $data['category'],
-							'country_id' => $data['country_id'],
-							'uai_id' =>  $value,
-							'user_id' => $user_id,
-							'timeline' => $timeline_id,
-							'datetime' => date('Y-m-d H:i:s'),
-							'status' => 1
-						);
-						$insert_query = $this->db->insert('dissemination_role_report', $insert_data);
-					}
+		$data = array('country_id' => $country_id, 'timeline_id' => $timeline_id, 'uai_id' => $uai_id);
+
+		// request never carries start_date/end_date here; derive them from timeline_id so the
+		// model's survey10 queries are scoped to the selected month instead of all-time data
+		if(!empty($timeline_id)){
+			$firstDayOfMonth = date('Y-m-01', strtotime($timeline_id."-01"));
+		}else{
+			$firstDayOfMonth = date('Y-m-01');
+		}
+		$lastDayOfMonth = date('Y-m-t', strtotime($firstDayOfMonth));
+		$data['start_date'] = $firstDayOfMonth;
+		$data['end_date'] = $lastDayOfMonth;
+
+		// $result['survey_id']=$survey_id;
+		$this->load->model('Dashboard_model');
+
+		$uai_names = array();
+		$this->db->select('*')->from('lkp_uai');
+		if(!empty($data['uai_id'])) {
+			$this->db->where_in('uai_id', $data['uai_id']);
+		}
+		$this->db->where('country_id', $country_id)->where('status', 1);
+		$uai_list1 = $this->db->get()->result_array();
+		foreach ($uai_list1 as $uvalue1) {
+			array_push($uai_names,$uvalue1['uai']);
+		}
+
+		//inserting user search data in feedback table added by sagar on July 3rd 
+		$this->db->select('role_id')->from('tbl_users');
+		$user_id_list = $this->db->where('status', 1)->where('user_id', $user_id)->get()->row_array();  
+		if(isset($user_id_list)){
+			$user_id_role = $user_id_list['role_id'];
+			if($user_id_role==9 && !empty($uai_id)){   //checking if role is 9 dessimination role
+				$data['category']="Household Task";
+				foreach ($uai_id as $value) {				
+					$insert_data = array('category' => $data['category'], 'country_id' => $data['country_id'], 'uai_id' =>  $value, 'user_id' => $user_id, 'timeline' => $timeline_id, 'datetime' => date('Y-m-d H:i:s'), 'status' => 1);
+					$this->db->insert('dissemination_role_report', $insert_data);
 				}
 			}
-			// $result['market_name_list'] = $week_name_list;
-			$result['uai_names'] = $uai_names;
-			$data['field1'] = 1;
-			$result['fielddata_camel_births'] = $this->Dashboard_model->camel_births_date_graph_array($data);
-			$data['field1'] = 2;
-			$result['fielddata_cattle_births'] = $this->Dashboard_model->camel_births_date_graph_array($data);
-			$data['field1'] = 3;
-			$result['fielddata_goats_births'] = $this->Dashboard_model->camel_births_date_graph_array($data);
-			$data['field1'] = 4;
-			$result['fielddata_sheep_births'] = $this->Dashboard_model->camel_births_date_graph_array($data);
-			$data['field2'] = 1;
-			$result['fielddata_camel_deaths'] = $this->Dashboard_model->camel_deaths_date_graph_array($data);
-			$data['field2'] = 2;
-			$result['fielddata_cattle_deaths'] = $this->Dashboard_model->camel_deaths_date_graph_array($data);
-			$data['field2'] = 3;
-			$result['fielddata_goats_deaths'] = $this->Dashboard_model->camel_deaths_date_graph_array($data);
-			$data['field2'] = 4;
-			$result['fielddata_sheep_deaths'] = $this->Dashboard_model->camel_deaths_date_graph_array($data);
+		}
 		
+		// $result['market_name_list'] = $week_name_list;
+		$result['uai_names'] = $uai_names;
+		$data['field1'] = 1;
+		$result['fielddata_camel_births'] = $this->Dashboard_model->camel_births_date_graph_array($data);
+		$data['field1'] = 2;
+		$result['fielddata_cattle_births'] = $this->Dashboard_model->camel_births_date_graph_array($data);
+		$data['field1'] = 3;
+		$result['fielddata_goats_births'] = $this->Dashboard_model->camel_births_date_graph_array($data);
+		$data['field1'] = 4;
+		$result['fielddata_sheep_births'] = $this->Dashboard_model->camel_births_date_graph_array($data);
+		$data['field2'] = 1;
+		$result['fielddata_camel_deaths'] = $this->Dashboard_model->camel_deaths_date_graph_array($data);
+		$data['field2'] = 2;
+		$result['fielddata_cattle_deaths'] = $this->Dashboard_model->camel_deaths_date_graph_array($data);
+		$data['field2'] = 3;
+		$result['fielddata_goats_deaths'] = $this->Dashboard_model->camel_deaths_date_graph_array($data);
+		$data['field2'] = 4;
+		$result['fielddata_sheep_deaths'] = $this->Dashboard_model->camel_deaths_date_graph_array($data);
+
+		$data['field1'] = 1;
+		$result['deathsummary_camel'] = $this->Dashboard_model->livestock_death_age_summary($data);
+		$data['field1'] = 2;
+		$result['deathsummary_cattle'] = $this->Dashboard_model->livestock_death_age_summary($data);
+		$data['field1'] = 3;
+		$result['deathsummary_goats'] = $this->Dashboard_model->livestock_death_age_summary($data);
+		$data['field1'] = 4;
+		$result['deathsummary_sheep'] = $this->Dashboard_model->livestock_death_age_summary($data);
+
 		$result['status'] = 1;
 		echo json_encode($result);
 		exit();
@@ -700,9 +691,21 @@ class Dashboard extends CI_Controller {
 				'timeline_id' => $timeline_id,
 				'uai_id' => $uai_id
 			);
+
+			// request never carries start_date/end_date here; derive them from timeline_id so the
+			// model's survey7/survey9 queries are scoped to the selected month instead of all-time data
+			if(!empty($timeline_id)){
+				$firstDayOfMonth = date('Y-m-01', strtotime($timeline_id."-01"));
+			}else{
+				$firstDayOfMonth = date('Y-m-01');
+			}
+			$lastDayOfMonth = date('Y-m-t', strtotime($firstDayOfMonth));
+			$data['start_date'] = $firstDayOfMonth;
+			$data['end_date'] = $lastDayOfMonth;
+
 			// $result['survey_id']=$survey_id;
 			$this->load->model('Dashboard_model');
-			
+
 			$uai_names = array();
 			$this->db->select('*');
 			$this->db->from('lkp_uai');
@@ -716,6 +719,8 @@ class Dashboard extends CI_Controller {
 				array_push($uai_names,$uvalue1['uai']);
 			}
 			$week_name_list = array();
+			$valid_week_count = 0;
+			$today = new DateTime(date('Y-m-d'));
 			// Get the current year and month
             $currentYear = date('Y');
             $currentMonth = date('m');
@@ -726,14 +731,15 @@ class Dashboard extends CI_Controller {
             }else{
                 $firstDayOfMonth = date('Y-m-01', strtotime("$currentYear-$currentMonth-01"));
             }
-                
+
             // Get the last day of the current month
             $lastDayOfMonth = date('Y-m-t', strtotime($firstDayOfMonth));
 
             // Convert the first and last day of the month to DateTime objects
             $startDate = new DateTime($firstDayOfMonth);
             $endDate = new DateTime($lastDayOfMonth);
-            
+
+            $today_str = $today->format('Y-m-d');
             $i=1;
             while ($startDate <= $endDate) {
                 // Output the week's start and end dates
@@ -743,9 +749,18 @@ class Dashboard extends CI_Controller {
                 $startDate->modify('+1 day');
                 $form_filed_name ='W'.$i.' '.date('M-y', strtotime($loop_Start_date));
                 // $weeknumber =date('W',strtotime($loop_Start_date));
+				// data collection is still in progress for the week that contains today
+				if($today_str >= $loop_Start_date && $today_str <= $loop_end_date){
+					$form_filed_name = 'Data collection ongoing';
+				}
 				array_push($week_name_list,$form_filed_name);
+				// block future weeks that haven't started yet
+				if(new DateTime($loop_Start_date) <= $today){
+					$valid_week_count++;
+				}
 				$i++;
 			}
+			$week_name_list = array_slice($week_name_list, 0, $valid_week_count);
 			$result['week_name_list'] = $week_name_list;
 			$result['uai_names'] = $uai_names;
 			$data['field2'] = 1;
@@ -754,6 +769,10 @@ class Dashboard extends CI_Controller {
 			$result['fielddata_current_forage_condition'] = $this->Dashboard_model->current_condition_date_graph_array($data);
 			$data['field2'] = 1;
 			$result['fielddata_bale_dry_fodder'] = $this->Dashboard_model->bale_dry_fodder_date_graph_array($data);
+			foreach ($result['fielddata_bale_dry_fodder'] as &$series) {
+				$series['data'] = array_slice($series['data'], 0, $valid_week_count);
+			}
+			unset($series);
 			//inserting user search data in feedback table added by sagar on July 3rd 
 			$this->db->select('role_id');
 			$this->db->from('tbl_users');
@@ -989,11 +1008,18 @@ class Dashboard extends CI_Controller {
 						$market_name=$market_name['name'];
 					}
 				}
+				$this->db->select_max('date_time');
+				$this->db->where('user_id', $value['user_id']);
+				$this->db->where('status', 1);
+				$last_login = $this->db->get('tbl_push_notification')->row_array();
+				$last_logged_in = !empty($last_login['date_time']) ? $last_login['date_time'] : 'N/A';
+
 				$user_feedback_data[$key]['category'] = $lasttime['category'];
 				$user_feedback_data[$key]['country_name'] = $country_name;
 				$user_feedback_data[$key]['uai_name'] = $uai_name;
 				$user_feedback_data[$key]['market_name'] = $market_name;
 				$user_feedback_data[$key]['datetime'] = $lasttime['datetime'];
+				$user_feedback_data[$key]['last_logged_in'] = $last_logged_in;
 				$user_feedback_data[$key]['avg_value'] = $avg_value;
 				// print_r($this->db->last_query());exit();
 			}
