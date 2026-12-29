@@ -23,6 +23,8 @@ $gallery_items = array(
     array('file' => 'desert-pastoral-herd-acacia-watering-hole.png', 'type' => 'rangeland', 'caption' => 'Pastoral herd at an acacia watering hole'),
 );
 
+$chart_loader = '<div class="chart-loader"><span></span><span></span><span></span></div>';
+
 function gallery_thumb_url($file){
     $thumb_name = preg_replace('/\.(png|jpeg)$/i', '.jpg', $file);
     return base_url('include/assets/img/gallery/thumbs/'.$thumb_name);
@@ -197,6 +199,13 @@ shuffle($hero_photos);
   .stat-cell.accent{background:var(--maroon-700);}
   .stat-cell.accent b{color:var(--gold);}
   .stat-cell.accent span{color:#EAD9DE;}
+  .stat-loading, .metric-loading, .chip-loading{
+    display:inline-block; width:2.4em; height:0.9em; border-radius:4px;
+    background:linear-gradient(90deg, rgba(0,0,0,0.08) 25%, rgba(0,0,0,0.14) 37%, rgba(0,0,0,0.08) 63%);
+    background-size:400% 100%; animation:statShimmer 1.4s ease infinite;
+  }
+  .metric-pill .metric-loading, .chip .chip-loading{background:linear-gradient(90deg, rgba(255,255,255,0.1) 25%, rgba(255,255,255,0.22) 37%, rgba(255,255,255,0.1) 63%); background-size:400% 100%;}
+  @keyframes statShimmer{0%{background-position:100% 50%;} 100%{background-position:0 50%;}}
 
   /* phone mockup */
   .phone{
@@ -271,6 +280,18 @@ shuffle($hero_photos);
   .chart-grid.single{grid-template-columns:1fr;}
   .chart-card{background:#fff; border-radius:12px; padding:20px 20px 12px;}
   .chart-card h5{font-family:'IBM Plex Sans'; font-size:.92rem; font-weight:700; color:var(--maroon-700); margin:0 0 10px;}
+  .chart-loader{display:flex; align-items:center; justify-content:center; width:100%; height:100%; min-height:120px; gap:9px;}
+  .chart-loader span{
+    width:10px; height:10px; border-radius:50%; background:var(--maroon-500); display:inline-block;
+    animation:chartLoaderBounce 1.1s infinite ease-in-out both;
+  }
+  .chart-loader span:nth-child(1){animation-delay:-0.24s;}
+  .chart-loader span:nth-child(2){animation-delay:-0.12s;}
+  .chart-loader span:nth-child(3){animation-delay:0s;}
+  @keyframes chartLoaderBounce{
+    0%, 80%, 100%{transform:scale(0.55); opacity:0.5;}
+    40%{transform:scale(1); opacity:1;}
+  }
   .chart-legend{display:flex; gap:14px; flex-wrap:wrap; margin-top:6px; padding-bottom:4px;}
   .chart-legend span{font-size:.72rem; color:var(--ink-soft); display:flex; align-items:center; gap:5px;}
   .legend-dot{width:9px; height:9px; border-radius:50%; display:inline-block;}
@@ -402,7 +423,7 @@ shuffle($hero_photos);
       <div class="nav-item"><button class="nav-link" data-view="gallery" onclick="showView('gallery', this)">Gallery</button></div>
     </nav>
     <div class="nav-actions">
-      <a href="https://drive.google.com/file/d/1kb70fgqMJ9XnpjWAYMC3K9omeNHeq7-N/view?usp=drive_link" target="_blank" class="btn btn-gold" style="padding:10px 20px;">Get the app</a>
+      <a href="https://drive.google.com/file/d/1THXKP90HEazl8PGDd0UUQf8GcB0vc09t/view?usp=sharing" target="_blank" class="btn btn-gold" style="padding:10px 20px;">Get the app</a>
       <a href="<?php echo base_url('login'); ?>" class="btn btn-gold" style="padding:10px 20px;">Login</a>
     </div>
   </div>
@@ -506,14 +527,14 @@ shuffle($hero_photos);
       <!-- 9-stat overview grid -->
       <div class="stat-grid">
         <div class="stat-cell accent"><b>3</b><span>Countries</span></div>
-        <div class="stat-cell"><b><?php echo number_format($stats['locations']); ?></b><span>Locations (UAIs)</span></div>
-        <div class="stat-cell"><b><?php echo number_format($stats['contributors']); ?></b><span>Contributors</span></div>
-        <div class="stat-cell"><b><?php echo number_format($stats['households']); ?></b><span>Households</span></div>
-        <div class="stat-cell"><b><?php echo number_format($stats['transect_pastures']); ?></b><span>Transect pastures</span></div>
-        <div class="stat-cell"><b><?php echo number_format($stats['milk_production']); ?></b><span>Milk production entries</span></div>
-        <div class="stat-cell"><b><?php echo number_format($stats['body_condition_weight']); ?></b><span>Body condition &amp; weight entries</span></div>
-        <div class="stat-cell"><b><?php echo number_format($stats['livestock_prices_quality']); ?></b><span>Livestock prices &amp; quality entries</span></div>
-        <div class="stat-cell"><b><?php echo number_format($stats['livestock_volumes']); ?></b><span>Livestock volumes recorded</span></div>
+        <div class="stat-cell"><b id="statLocations" class="stat-loading">&nbsp;</b><span>Locations (UAIs)</span></div>
+        <div class="stat-cell"><b id="statContributors" class="stat-loading">&nbsp;</b><span>Contributors</span></div>
+        <div class="stat-cell"><b id="statHouseholds" class="stat-loading">&nbsp;</b><span>Households</span></div>
+        <div class="stat-cell"><b id="statTransectPastures" class="stat-loading">&nbsp;</b><span>Transect pastures</span></div>
+        <div class="stat-cell"><b id="statMilkProduction" class="stat-loading">&nbsp;</b><span>Milk production entries</span></div>
+        <div class="stat-cell"><b id="statBodyConditionWeight" class="stat-loading">&nbsp;</b><span>Body condition &amp; weight entries</span></div>
+        <div class="stat-cell"><b id="statLivestockPricesQuality" class="stat-loading">&nbsp;</b><span>Livestock prices &amp; quality entries</span></div>
+        <div class="stat-cell"><b id="statLivestockVolumes" class="stat-loading">&nbsp;</b><span>Livestock volumes recorded</span></div>
       </div>
     </div>
   </section>
@@ -694,14 +715,14 @@ shuffle($hero_photos);
               <p>Key metrics and performance indicators on tasks, users, feedback trends and system activity — a high-level pulse of the platform.</p>
             </div>
             <div class="metric-row">
-              <div class="metric-pill"><b><?php echo number_format($stats['contributors']); ?></b><span>Contributors</span></div>
-              <div class="metric-pill"><b><?php echo number_format($stats['households']); ?></b><span>Households</span></div>
+              <div class="metric-pill"><b id="metricContributorsUsers" class="metric-loading">&nbsp;</b><span>Contributors</span></div>
+              <div class="metric-pill"><b id="metricHouseholdsUsers" class="metric-loading">&nbsp;</b><span>Households</span></div>
             </div>
           </div>
           <div class="chart-grid single">
             <div class="chart-card">
               <h5>UAI wise — number of contributors</h5>
-              <div id="uaiContributorsChart" style="width:100%;height:300px;"></div>
+              <div id="uaiContributorsChart" style="width:100%;height:300px;"><?php echo $chart_loader; ?></div>
             </div>
           </div>
         </div>
@@ -714,60 +735,60 @@ shuffle($hero_photos);
               <p>Completed household tasks and submissions across demographic detail and survey responses.</p>
             </div>
             <div class="metric-row">
-              <div class="metric-pill"><b><?php echo number_format($stats['locations']); ?></b><span>Locations</span></div>
-              <div class="metric-pill"><b><?php echo number_format($stats['households']); ?></b><span>Households</span></div>
+              <div class="metric-pill"><b id="metricLocationsHH" class="metric-loading">&nbsp;</b><span>Locations</span></div>
+              <div class="metric-pill"><b id="metricHouseholdsHH" class="metric-loading">&nbsp;</b><span>Households</span></div>
             </div>
           </div>
           <div class="chip-row">
-            <span class="chip"><b><?php echo number_format($survey_counts['household'][3] ?? 0); ?></b>Milk production</span>
-            <span class="chip"><b><?php echo number_format($survey_counts['household'][4] ?? 0); ?></b>Body condition &amp; weight</span>
-            <span class="chip"><b><?php echo number_format($survey_counts['household'][6] ?? 0); ?></b>MUAC</span>
-            <span class="chip"><b><?php echo number_format($survey_counts['household'][8] ?? 0); ?></b>rCSI</span>
-            <span class="chip"><b><?php echo number_format($survey_counts['household'][10] ?? 0); ?></b>Births &amp; deaths</span>
-            <span class="chip"><b><?php echo number_format($survey_counts['household'][12] ?? 0); ?></b>Feeds &amp; water</span>
-            <span class="chip"><b><?php echo number_format($survey_counts['household'][13] ?? 0); ?></b>Crops, water &amp; income</span>
-            <span class="chip"><b><?php echo number_format($survey_counts['household'][14] ?? 0); ?></b>Conflict exposure</span>
+            <span class="chip"><b id="chipMilkProduction" class="chip-loading">&nbsp;</b>Milk production</span>
+            <span class="chip"><b id="chipBodyConditionWeight" class="chip-loading">&nbsp;</b>Body condition &amp; weight</span>
+            <span class="chip"><b id="chipMuac" class="chip-loading">&nbsp;</b>MUAC</span>
+            <span class="chip"><b id="chipRcsi" class="chip-loading">&nbsp;</b>rCSI</span>
+            <span class="chip"><b id="chipBirthsDeaths" class="chip-loading">&nbsp;</b>Births &amp; deaths</span>
+            <span class="chip"><b id="chipFeedsWater" class="chip-loading">&nbsp;</b>Feeds &amp; water</span>
+            <span class="chip"><b id="chipCropsWaterIncome" class="chip-loading">&nbsp;</b>Crops, water &amp; income</span>
+            <span class="chip"><b id="chipConflictExposure" class="chip-loading">&nbsp;</b>Conflict exposure</span>
           </div>
 
           <div class="chart-grid">
             <div class="chart-card">
               <h5>Milk production &amp; sale (in litres)</h5>
-              <div id="milkProductionChart" style="width:100%;height:260px;"></div>
+              <div id="milkProductionChart" style="width:100%;height:260px;"><?php echo $chart_loader; ?></div>
             </div>
 
             <div class="chart-card">
               <h5>Births &amp; deaths</h5>
-              <div id="birthsDeathsChart" style="width:100%;height:260px;"></div>
+              <div id="birthsDeathsChart" style="width:100%;height:260px;"><?php echo $chart_loader; ?></div>
             </div>
 
             <div class="chart-card">
               <h5>Livestock Composition by Sex — Camel, Goat &amp; Sheep</h5>
-              <div id="livestockGender1Chart" style="width:100%;height:260px;"></div>
+              <div id="livestockGender1Chart" style="width:100%;height:260px;"><?php echo $chart_loader; ?></div>
             </div>
 
             <div class="chart-card">
               <h5>Livestock Composition by Sex — Cattle</h5>
-              <div id="livestockGender2Chart" style="width:100%;height:260px;"></div>
+              <div id="livestockGender2Chart" style="width:100%;height:260px;"><?php echo $chart_loader; ?></div>
             </div>
 
             <div class="chart-card">
               <h5>Sales</h5>
-              <div id="animalSalesChart" style="width:100%;height:260px;"></div>
+              <div id="animalSalesChart" style="width:100%;height:260px;"><?php echo $chart_loader; ?></div>
             </div>
 
             <div class="chart-card">
               <h5>Purchases</h5>
-              <div id="animalPurchasesChart" style="width:100%;height:260px;"></div>
+              <div id="animalPurchasesChart" style="width:100%;height:260px;"><?php echo $chart_loader; ?></div>
             </div>
 
             <div class="chart-card">
               <h5>MUAC measurement distribution</h5>
-              <div id="muacMeasurementChart" style="width:100%;height:260px;"></div>
+              <div id="muacMeasurementChart" style="width:100%;height:260px;"><?php echo $chart_loader; ?></div>
             </div>
 
             <div class="chart-card">
               <h5>Women/caregivers consuming ≥5 food groups</h5>
-              <div id="foodGroupsChart" style="width:100%;height:260px;"></div>
+              <div id="foodGroupsChart" style="width:100%;height:260px;"><?php echo $chart_loader; ?></div>
             </div>
           </div>
         </div>
@@ -784,26 +805,26 @@ shuffle($hero_photos);
             </div>
           </div>
           <div class="chip-row">
-            <span class="chip"><b><?php echo number_format($survey_counts['market'][5] ?? 0); ?></b>Livestock prices &amp; quality</span>
-            <span class="chip"><b><?php echo number_format($survey_counts['market'][7] ?? 0); ?></b>Prices of index commodities</span>
-            <span class="chip"><b><?php echo number_format($survey_counts['market'][11] ?? 0); ?></b>Livestock volumes</span>
+            <span class="chip"><b id="chipLivestockPricesQuality" class="chip-loading">&nbsp;</b>Livestock prices &amp; quality</span>
+            <span class="chip"><b id="chipIndexCommodities" class="chip-loading">&nbsp;</b>Prices of index commodities</span>
+            <span class="chip"><b id="chipLivestockVolumes" class="chip-loading">&nbsp;</b>Livestock volumes</span>
           </div>
 
           <div class="chart-grid">
             <div class="chart-card">
               <h5>Final selling price — Camel (local currency)</h5>
-              <div id="camelSellingPriceChart" style="width:100%;height:260px;"></div>
+              <div id="camelSellingPriceChart" style="width:100%;height:260px;"><?php echo $chart_loader; ?></div>
             </div>
 
             <div class="chart-card">
               <h5>Final selling price — Goats</h5>
-              <div id="goatsSellingPriceChart" style="width:100%;height:260px;"></div>
+              <div id="goatsSellingPriceChart" style="width:100%;height:260px;"><?php echo $chart_loader; ?></div>
             </div>
 
             <div class="chart-card">
               <h5>Cattle milk — UAI distribution (price / month)</h5>
               <div class="heat-scroll">
-                <table class="heatmap" id="cattleMilkUaiTable"></table>
+                <table class="heatmap" id="cattleMilkUaiTable"><tr><td style="padding:20px;"><?php echo $chart_loader; ?></td></tr></table>
               </div>
               <div class="heat-legend"><span>Low</span><span class="heat-bar"></span><span>High</span></div>
             </div>
@@ -811,7 +832,7 @@ shuffle($hero_photos);
             <div class="chart-card">
               <h5>Wheat grain — UAI distribution (price / kg)</h5>
               <div class="heat-scroll">
-                <table class="heatmap" id="wheatUaiTable"></table>
+                <table class="heatmap" id="wheatUaiTable"><tr><td style="padding:20px;"><?php echo $chart_loader; ?></td></tr></table>
               </div>
               <div class="heat-legend"><span>Low</span><span class="heat-bar"></span><span>High</span></div>
             </div>
@@ -826,19 +847,19 @@ shuffle($hero_photos);
               <p>Forage availability, grazing pressure and protected-area status along fixed survey routes.</p>
             </div>
             <div class="metric-row">
-              <div class="metric-pill"><b><?php echo number_format($survey_counts['rangeland_registered']); ?></b><span>Transects registered</span></div>
-              <div class="metric-pill"><b><?php echo number_format($survey_counts['rangeland'][9] ?? 0); ?></b><span>Forage condition entries</span></div>
+              <div class="metric-pill"><b id="metricRangelandRegistered" class="metric-loading">&nbsp;</b><span>Transects registered</span></div>
+              <div class="metric-pill"><b id="metricForageCondition" class="metric-loading">&nbsp;</b><span>Forage condition entries</span></div>
             </div>
           </div>
 
           <div class="chart-grid">
             <div class="chart-card">
               <h5>Animal types currently grazing</h5>
-              <div id="grazingAnimalTypesChart" style="width:100%;height:260px;"></div>
+              <div id="grazingAnimalTypesChart" style="width:100%;height:260px;"><?php echo $chart_loader; ?></div>
             </div>
             <div class="chart-card">
               <h5>Protected grazing area</h5>
-              <div id="protectedGrazingChart" style="width:100%;height:260px;"></div>
+              <div id="protectedGrazingChart" style="width:100%;height:260px;"><?php echo $chart_loader; ?></div>
             </div>
           </div>
         </div>
@@ -1411,31 +1432,117 @@ foreach($gallery_items as $item):
     table.innerHTML = html;
   }
 
-  // ---------- render dashboard charts with live data ----------
-  renderCategoryBarChart('uaiContributorsChart', <?php echo json_encode($uai_contributors_chart); ?>, 'Location UAI wise No.of Contributors', 'Contributors');
+  // ---------- homepage data is fetched lazily, after the page has painted, ----------
+  // ---------- one request at a time, so the server only ever runs one of ----------
+  // ---------- these heavy homepage queries at a time ----------
+  var HOME_BASE_URL = <?php echo json_encode(base_url()); ?>;
 
-  renderHeatmapTable('cattleMilkUaiTable', <?php echo json_encode($cattle_milk_uai_chart[0] ?? array()); ?>);
-  renderHeatmapTable('wheatUaiTable', <?php echo json_encode($wheat_uai_chart[0] ?? array()); ?>);
+  function formatNumber(n){ return Number(n || 0).toLocaleString(); }
+  function fillStat(id, value){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.classList.remove('stat-loading', 'metric-loading', 'chip-loading');
+    el.textContent = formatNumber(value);
+  }
+  function fetchJson(path){
+    return fetch(HOME_BASE_URL + path).then(function(res){ return res.json(); });
+  }
 
-  renderGroupedBarChart('milkProductionChart', ['Camel','Goat','Sheep','Cattle'], <?php echo json_encode($milk_production_chart); ?>, 'Litres');
-  renderGroupedBarChart('birthsDeathsChart', ['Camel','Goat','Sheep','Cattle'], <?php echo json_encode($births_deaths_chart); ?>, 'Number');
-  renderGroupedBarChart('livestockGender1Chart', ['Camel','Goat','Sheep'], <?php echo json_encode($livestock_gender_1_chart); ?>, 'Number');
-  renderGroupedBarChart('livestockGender2Chart', ['Cattle'], <?php echo json_encode($livestock_gender_2_chart); ?>, 'Number');
+  // Request 1 of 5: homepage counters (locations, contributors, survey task counts)
+  var statsPromise = fetchJson('home/ajax_overview_stats')
+    .then(function(data){
+      var stats = data.stats || {};
+      var counts = data.survey_counts || {};
+      var household = counts.household || {};
+      var market = counts.market || {};
+      var rangeland = counts.rangeland || {};
 
-  renderCategoryBarChart('animalSalesChart', <?php echo json_encode($animal_sales_chart); ?>, 'Animal sales', 'Sales');
-  renderCategoryBarChart('animalPurchasesChart', <?php echo json_encode($animal_purchases_chart); ?>, 'Animal purchases', 'Purchases');
-  renderCategoryBarChart('muacMeasurementChart', <?php echo json_encode($muac_measurement_chart); ?>, 'Number of Children', 'MUAC');
+      fillStat('statLocations', stats.locations);
+      fillStat('statContributors', stats.contributors);
+      fillStat('statHouseholds', stats.households);
+      fillStat('statTransectPastures', stats.transect_pastures);
+      fillStat('statMilkProduction', stats.milk_production);
+      fillStat('statBodyConditionWeight', stats.body_condition_weight);
+      fillStat('statLivestockPricesQuality', stats.livestock_prices_quality);
+      fillStat('statLivestockVolumes', stats.livestock_volumes);
 
-  renderCategoryBarChart('camelSellingPriceChart', <?php echo json_encode($camel_selling_price_chart); ?>, 'in Local Currency', 'Camel');
-  renderCategoryBarChart('goatsSellingPriceChart', <?php echo json_encode($goats_selling_price_chart); ?>, 'in Local Currency', 'Goats');
+      fillStat('metricContributorsUsers', stats.contributors);
+      fillStat('metricHouseholdsUsers', stats.households);
+      fillStat('metricLocationsHH', stats.locations);
+      fillStat('metricHouseholdsHH', stats.households);
 
-  renderCategoryBarChart('grazingAnimalTypesChart', <?php echo json_encode($grazing_animal_types_chart); ?>, 'Number', 'Animal types');
-  renderCategoryBarChart('protectedGrazingChart', <?php echo json_encode($protected_grazing_chart); ?>, 'Number', 'Protected status');
+      fillStat('chipMilkProduction', household[3]);
+      fillStat('chipBodyConditionWeight', household[4]);
+      fillStat('chipMuac', household[6]);
+      fillStat('chipRcsi', household[8]);
+      fillStat('chipBirthsDeaths', household[10]);
+      fillStat('chipFeedsWater', household[12]);
+      fillStat('chipCropsWaterIncome', household[13]);
+      fillStat('chipConflictExposure', household[14]);
 
-  (function(){
-    var foodGroups = <?php echo json_encode($food_groups_chart); ?>[0];
-    if(foodGroups) renderStackedBarChart('foodGroupsChart', foodGroups.month_list, foodGroups.data1, foodGroups.data2);
-  })();
+      fillStat('chipLivestockPricesQuality', market[5]);
+      fillStat('chipIndexCommodities', market[7]);
+      fillStat('chipLivestockVolumes', market[11]);
+
+      fillStat('metricRangelandRegistered', counts.rangeland_registered);
+      fillStat('metricForageCondition', rangeland[9]);
+    })
+    .catch(function(err){ console.error('Failed to load homepage counters', err); });
+
+  // Requests 2-5: dashboard charts, one per tab, so each tab's charts render
+  // as soon as that tab's own (smaller) set of queries is done, instead of
+  // waiting for every chart on the page to finish. Still run one at a time,
+  // in the order the tabs appear (Users first, since it's the open tab).
+  var chartSteps = [
+    {
+      path: 'home/ajax_charts_users',
+      label: 'users',
+      render: function(data){
+        renderCategoryBarChart('uaiContributorsChart', data.uai_contributors_chart, 'Location UAI wise No.of Contributors', 'Contributors');
+      }
+    },
+    {
+      path: 'home/ajax_charts_households',
+      label: 'households',
+      render: function(data){
+        renderGroupedBarChart('milkProductionChart', ['Camel','Goat','Sheep','Cattle'], data.milk_production_chart, 'Litres');
+        renderGroupedBarChart('birthsDeathsChart', ['Camel','Goat','Sheep','Cattle'], data.births_deaths_chart, 'Number');
+        renderGroupedBarChart('livestockGender1Chart', ['Camel','Goat','Sheep'], data.livestock_gender_1_chart, 'Number');
+        renderGroupedBarChart('livestockGender2Chart', ['Cattle'], data.livestock_gender_2_chart, 'Number');
+        renderCategoryBarChart('animalSalesChart', data.animal_sales_chart, 'Animal sales', 'Sales');
+        renderCategoryBarChart('animalPurchasesChart', data.animal_purchases_chart, 'Animal purchases', 'Purchases');
+        renderCategoryBarChart('muacMeasurementChart', data.muac_measurement_chart, 'Number of Children', 'MUAC');
+        var foodGroups = (data.food_groups_chart && data.food_groups_chart[0]) || null;
+        if(foodGroups) renderStackedBarChart('foodGroupsChart', foodGroups.month_list, foodGroups.data1, foodGroups.data2);
+      }
+    },
+    {
+      path: 'home/ajax_charts_markets',
+      label: 'markets',
+      render: function(data){
+        renderCategoryBarChart('camelSellingPriceChart', data.camel_selling_price_chart, 'in Local Currency', 'Camel');
+        renderCategoryBarChart('goatsSellingPriceChart', data.goats_selling_price_chart, 'in Local Currency', 'Goats');
+        renderHeatmapTable('cattleMilkUaiTable', (data.cattle_milk_uai_chart && data.cattle_milk_uai_chart[0]) || {});
+        renderHeatmapTable('wheatUaiTable', (data.wheat_uai_chart && data.wheat_uai_chart[0]) || {});
+      }
+    },
+    {
+      path: 'home/ajax_charts_transect',
+      label: 'transect',
+      render: function(data){
+        renderCategoryBarChart('grazingAnimalTypesChart', data.grazing_animal_types_chart, 'Number', 'Animal types');
+        renderCategoryBarChart('protectedGrazingChart', data.protected_grazing_chart, 'Number', 'Protected status');
+      }
+    }
+  ];
+
+  chartSteps.reduce(function(chain, step){
+    return chain.then(function(){
+      return fetchJson(step.path)
+        .then(step.render)
+        .catch(function(err){ console.error('Failed to load ' + step.label + ' charts', err); });
+    });
+  }, statsPromise.catch(function(){}));
 </script>
 </body>
 </html>

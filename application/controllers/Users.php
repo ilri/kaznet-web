@@ -701,7 +701,7 @@ class Users extends CI_Controller {
 		}
 		if(count($insertArray) > 0) {
 			$this->db->insert_batch('tbl_survey_assignee', $insertArray);
-		
+
 			// Send Push to Contributer
 			$pushtoken = array();
 			// Get user's device tokens to send push
@@ -712,42 +712,22 @@ class Users extends CI_Controller {
 				array_push($pushtoken, $utoken['token']);
 			}
 
-			define('FIREBASE_API_KEY', 'AAAAU3aENuY:APA91bGj_Jb-rjYNw2QKjAq-aMKCVvvFL-GzwMJwzjVgXq-f07IkWGX8H3r06Ym6n_7bFKleq9o8Qg0nxcilKsLobX-ma8nQIv-S7EVC7x-owiACt2hTQJBC43igp-swHz1_wlnsOxRe');
-
 			if(count($pushtoken) > 0) {
+				$body = "Dear ".$contriDetails['first_name']." ".$contriDetails['last_name'].",\n".
+					$survDetails['title']." has been assigned to you.\n".
+					"Respondent Name(s): ".implode(', ', $succResps)."\n".
+					"Please sync the application and you can see the task in the To Do list.\n".
+					"Kindly reach out to the administrator adminkaznet@ilri.org in case of any further questions or assistance";
+
 				$msg = array(
-					'body'		=> "Dear ".$contriDetails['first_name']." ".$contriDetails['last_name'].",\n
-								".$survDetails['title']." has been assigned to you.\n
-								Respondent Name(s): ".implode(', ', $succResps)."\n
-								Please sync the application and you can see the task in the To Do list.\n
-								Kindly reach out to the administrator adminkaznet@ilri.org in case of any further questions or assistance",
-					'title'		=> "New task have been assigned to you - ".$survDetails['title'],
-					// 'content'	=> json_encode($content),
-					'type'		=> "task",
-					'vibrate'	=> 1,
-					'sound'		=> 1,
+					'body'    => (string) $body,
+					'title'   => (string) ("New task have been assigned to you - ".$survDetails['title']),
+					'type'    => "task",
+					'vibrate' => "1",
+					'sound'   => "1",
 				);
 
-				$fields = array(
-					'registration_ids' => $pushtoken,
-					'priority' => 'high',
-					'data' => $msg
-				);
-
-				$headers = array(
-					'Authorization: key=' . FIREBASE_API_KEY,
-					'Content-Type: application/json'
-				);
-				$ch = curl_init();
-				curl_setopt( $ch,CURLOPT_URL, 'https://fcm.googleapis.com/fcm/send' );
-				curl_setopt( $ch,CURLOPT_POST, true );
-				curl_setopt( $ch,CURLOPT_HTTPHEADER, $headers );
-				curl_setopt( $ch,CURLOPT_RETURNTRANSFER, true );
-				curl_setopt( $ch,CURLOPT_SSL_VERIFYPEER, false );
-				curl_setopt( $ch,CURLOPT_POSTFIELDS, json_encode( $fields ) );
-
-				$chResult = curl_exec($ch );
-				curl_close( $ch );
+				$this->fcm_lib->send_to_tokens($pushtoken, $msg);
 			}
 		}
 
