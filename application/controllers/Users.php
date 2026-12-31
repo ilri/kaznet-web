@@ -1540,23 +1540,23 @@ class Users extends CI_Controller {
 		$result['countries'] = $countries;
 		
 		// if user id is not empty get user locations for display if already assign locations
-		if($user_id && strlen($user_id) > 0){
-			$this->db->distinct()->select('*');
-			$this->db->where('user_id',$user_id);
-			$locations = $this->db->where('status', 1)->get('tbl_user_unit_location')->result_array();
-			$result['locations'] = $locations;
-		}else{
-			if($logged_in_user_id==1){
-				$this->db->distinct()->select('*');
-				$locations = $this->db->where('status', 1)->get('tbl_user_unit_location')->result_array();
-				$result['locations'] = $locations;
-			}else{
-				$this->db->distinct()->select('*');
-				$this->db->where('user_id',$logged_in_user_id);
-				$locations = $this->db->where('status', 1)->get('tbl_user_unit_location')->result_array();
-				$result['locations'] = $locations;
-			}		
-		}
+		// if($user_id && strlen($user_id) > 0){
+		// 	$this->db->distinct()->select('*');
+		// 	$this->db->where('user_id',$user_id);
+		// 	$locations = $this->db->where('status', 1)->get('tbl_user_unit_location')->result_array();
+		// 	$result['locations'] = $locations;
+		// }else{
+		// 	if($logged_in_user_id==1){
+		// 		$this->db->distinct()->select('*');
+		// 		$locations = $this->db->where('status', 1)->get('tbl_user_unit_location')->result_array();
+		// 		$result['locations'] = $locations;
+		// 	}else{
+		// 		$this->db->distinct()->select('*');
+		// 		$this->db->where('user_id',$logged_in_user_id);
+		// 		$locations = $this->db->where('status', 1)->get('tbl_user_unit_location')->result_array();
+		// 		$result['locations'] = $locations;
+		// 	}		
+		// }
 
         $postData_ = array(
             "page_no" => 1,

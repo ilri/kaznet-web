@@ -101,7 +101,6 @@
                                     <label class="label-text-1">Select User</label>
                                     <select class="form-control selectpicker" name="contributer" title="Search and select user" data-live-search="true">
                                         <?php if($user_id == '') { ?>
-                                        <!-- <option value="" selected="true">....Select....</option> -->
                                         <?php } if(count($cluster_admins) > 0) { ?>
                                         <optgroup label="Cluster Admins">
                                             <?php 
@@ -121,44 +120,10 @@
                                 <div class="form-group">
                                     <label class="label-text-1">Country</label>
                                     <select class="form-control" id="country" name="country"  >
-                                        <option value="" selected="true">....Select....</option>
-                                        <!-- <?php if(!empty($locations)){
-                                            $unique_country_id = array_unique(array_column($locations, 'country_id'));
-                                            foreach ($countries as $key => $country) { 
-                                                if(in_array($country['country_id'],$unique_country_id)){
-                                                    ?>
-                                                    <option value="<?php echo $country['country_id']; ?>" <?php echo(in_array($country['country_id'],$unique_country_id)?'selected' : ''); ?>><?php echo $country['name']; ?></option>
-                                                    <?php 
-                                                }
-                                            } ?>
-                                       <?php }else{ ?>
-                                            <?php foreach ($countries as $key => $country) { ?>
-                                            <option value="<?php echo $country['country_id']; ?>"><?php echo $country['name']; ?></option>
-                                            <?php } ?>
-                                      <?php } ?> -->
-                                        
+                                        <option value="" selected="true">....Select....</option>                                        
                                     </select>
                                 </div>
                             </div>
-                            <!-- <div class="col-sm-12 col-md-12 col-lg-12">
-                                <div class="form-group">
-                                    <label class="d-block label-text-1">Location Type</label>
-                                    <?php if(!empty($locations)){
-                                            $unique_uai_id = array_unique(array_column($locations, 'uai_id'));
-                                            $unique_cluster_id = array_unique(array_column($locations, 'cluster_id'));
-                                         } ?>
-                                    <div class="form-check-inline">
-                                        <label class="form-check-label">
-                                            <input type="radio" id="uai" class="form-check-input" name="loc_type" value="uai" <?php echo(count($unique_uai_id)> 0 ? 'checked': ''); ?> >UAI
-                                        </label>
-                                    </div>
-                                    <div class="form-check-inline">
-                                        <label class="form-check-label">
-                                            <input type="radio" id="cluster" class="form-check-input" name="loc_type" value="cluster" <?php echo(count($unique_cluster_id)> 0 ? 'checked': ''); ?>>Cluster
-                                        </label>
-                                    </div>
-                                </div>
-                            </div> -->
 
                             <div class="col-sm-12 col-md-12 col-lg-12">
                                 <div class="row">
